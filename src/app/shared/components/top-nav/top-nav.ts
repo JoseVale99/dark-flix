@@ -1,22 +1,23 @@
-import { ChangeDetectionStrategy, Component, signal, inject, ElementRef, ViewChild, computed } from '@angular/core';
-import { toObservable, toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, signal, inject, ElementRef, ViewChild, computed, effect, DestroyRef, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter, debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter } from 'rxjs/operators';
 import { WpMediaService } from '@services/wp-media';
 import { SearchHistoryService } from '@services/search-history';
 import { ProfileService } from '@services/profile';
 import { PROFILE_ICON_PATHS, ProfileIconKey } from '@core/models/profile-icons';
-import { MediaUrlPipe } from '@shared/pipes/media-url.pipe';
-import { WpImagePipe } from '@shared/pipes/wp-image';
 import { I18nService } from '@core/i18n/i18n.service';
+import { MediaNavigationService } from '@services/media-navigation';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
+import { MediaCardComponent } from '@shared/components/media-card/media-card';
+import { ApiMedia } from '@models';
 
 @Component({
   selector: 'df-top-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, FormsModule, MediaUrlPipe, WpImagePipe, LanguageSwitcherComponent],
+  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, MediaCardComponent],
   template: `
     <nav class="fixed top-0 left-0 right-0 z-100 transition-all duration-300"
          [class.bg-df-surface]="isScrolled() || isSearchActive()"
@@ -143,7 +144,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
           }
 
           <!-- Resultados en Modal -->
-        <div class="flex-1 mt-8 w-full max-w-7xl mx-auto overflow-y-auto hide-scrollbar pb-32">
+        <div class="flex-1 mt-8 w-full max-w-7xl mx-auto overflow-y-auto overscroll-contain hide-scrollbar pb-32">
           @if (searchQuery() && !isSearching() && searchResults().length === 0) {
             <div class="flex flex-col items-center justify-center mt-20 text-white/50">
                <p class="text-xl md:text-3xl font-bold">{{ i18n.t('search.noResultsFor', { query: searchQuery() }) }}</p>
@@ -156,17 +157,29 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6 px-2">
               @for (res of searchResults(); track res._id) {
-                <a [routerLink]="res | mediaUrl" (click)="forceHideSearch()" class="flex flex-col gap-2 group cursor-pointer animate-fade-in">
-                   <div class="relative aspect-poster rounded-lg overflow-hidden border border-white/10 shadow-lg group-hover:shadow-df-glow transition-all group-hover:scale-105 group-hover:border-df-accent/50">
-                     <img [src]="res | wpImage:'poster'" class="w-full h-full object-cover">
-                     <div class="absolute bottom-0 left-0 right-0 p-2 bg-linear-to-t from-black/90 to-transparent z-20">
-                       <p class="text-white text-xs font-bold truncate group-hover:text-df-accent transition-colors">{{res.title}}</p>
-                       <p class="text-[9px] text-gray-400 uppercase tracking-widest mt-0.5">{{ i18n.mediaTypeLabel(res.type) }}</p>
-                     </div>
-                   </div>
-                </a>
+                <df-media-card [media]="res"
+                               (selected)="onResultSelected($event)"
+                               class="block animate-fade-in" />
               }
             </div>
+
+            @if (hasMore()) {
+              <div class="flex justify-center mt-8 px-2">
+                <button (click)="loadMore()"
+                        [disabled]="isSearching()"
+                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/5 hover:bg-df-accent
+                               border border-white/10 hover:border-df-accent text-white text-xs md:text-sm font-bold
+                               uppercase tracking-wider shadow-lg transition-all cursor-pointer
+                               disabled:opacity-60 disabled:cursor-wait active:scale-[0.98]">
+                  @if (isSearching()) {
+                    <span class="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></span>
+                    {{ i18n.t('search.loadingMore') }}
+                  } @else {
+                    {{ i18n.t('search.loadMore') }}
+                  }
+                </button>
+              </div>
+            }
           }
         </div>
       </div>
@@ -176,41 +189,25 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 export class TopNavComponent {
   private router = inject(Router);
   private wpService = inject(WpMediaService);
+  private mediaNavigation = inject(MediaNavigationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
   public readonly i18n = inject(I18nService);
+
+  private readonly pageSize = 18;
+  private searchRequestId = 0;
+  private activeQuery = '';
 
   isScrolled = signal(false);
   isSearchActive = signal(false);
   searchQuery = signal('');
   isSearching = signal(false);
+  searchResults = signal<ApiMedia[]>([]);
+  searchTotal = signal(0);
+  hasMore = signal(false);
+  private searchPage = signal(1);
 
   @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
-
-  // Flujo Reactivo Puro (Zoneless Best Practice) usando Signals interoperables
-  private searchState = toSignal(
-    toObservable(this.searchQuery).pipe(
-      debounceTime(400),
-      distinctUntilChanged(),
-      tap(() => this.isSearching.set(true)),
-      switchMap(query => {
-        if (!query.trim()) {
-           this.isSearching.set(false);
-           return of({posts: [], total: 0});
-        }
-        return this.wpService.searchMedia(query, 12).pipe(
-          tap(() => this.isSearching.set(false)),
-          catchError(() => {
-            this.isSearching.set(false);
-            return of({posts: [], total: 0});
-          })
-        );
-      })
-    ),
-    { initialValue: {posts: [], total: 0} }
-  );
-
-  // Computed signals derivados
-  searchResults = computed(() => this.searchState().posts);
-  searchTotal = computed(() => this.searchState().total);
 
   public readonly searchHistoryService = inject(SearchHistoryService);
   public readonly profileService = inject(ProfileService);
@@ -218,11 +215,29 @@ export class TopNavComponent {
   profileMenuOpen = signal(false);
 
   constructor() {
-    if (typeof window !== 'undefined') {
+    if (isPlatformBrowser(this.platformId)) {
       window.addEventListener('scroll', () => {
         this.isScrolled.set(window.scrollY > 0);
       });
     }
+
+    // Bloquea el scroll del documento mientras el overlay está abierto
+    effect((onCleanup) => {
+      if (!isPlatformBrowser(this.platformId)) return;
+      const active = this.isSearchActive();
+      const previous = document.body.style.overflow;
+      document.body.style.overflow = active ? 'hidden' : previous;
+      onCleanup(() => {
+        document.body.style.overflow = previous;
+      });
+    });
+
+    // Búsqueda con debounce: cada consulta nueva reinicia la paginación
+    toObservable(this.searchQuery).pipe(
+      debounceTime(350),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(query => this.startSearch(query));
 
     // Usamos takeUntilDestroyed para auto-limpiar la memoria del Router sin usar OnDestroy
     this.router.events.pipe(
@@ -244,6 +259,55 @@ export class TopNavComponent {
     this.searchQuery.set(query);
   }
 
+  /** Carga la siguiente página de resultados para la consulta activa. */
+  loadMore(): void {
+    if (this.isSearching() || !this.hasMore() || !this.activeQuery) return;
+    this.fetchPage(this.activeQuery, this.searchPage() + 1);
+  }
+
+  /** Reinicia el estado y lanza la primera página de una consulta nueva. */
+  private startSearch(rawQuery: string): void {
+    const query = rawQuery.trim();
+    this.activeQuery = query;
+    this.searchResults.set([]);
+    this.searchTotal.set(0);
+    this.hasMore.set(false);
+    this.searchPage.set(1);
+
+    if (!query) {
+      this.searchRequestId++;
+      this.isSearching.set(false);
+      return;
+    }
+    this.fetchPage(query, 1);
+  }
+
+  private fetchPage(query: string, page: number): void {
+    const requestId = ++this.searchRequestId;
+    this.isSearching.set(true);
+    this.wpService.searchMedia(query, this.pageSize, page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          if (requestId !== this.searchRequestId) return;
+          this.isSearching.set(false);
+          this.searchResults.update(prev => {
+            const byId = new Map(prev.map(item => [item._id, item] as const));
+            for (const item of res.posts) byId.set(item._id, item);
+            return [...byId.values()];
+          });
+          this.searchTotal.set(res.total || this.searchResults().length);
+          this.hasMore.set(res.hasMore);
+          this.searchPage.set(page);
+        },
+        error: () => {
+          if (requestId !== this.searchRequestId) return;
+          this.isSearching.set(false);
+          this.hasMore.set(false);
+        },
+      });
+  }
+
   handleEnterSearch() {
     const q = this.searchQuery().trim();
     if (!q) return;
@@ -261,6 +325,11 @@ export class TopNavComponent {
     this.isSearchActive.set(false);
     this.searchQuery.set('');
     this.isSearching.set(false);
+  }
+
+  onResultSelected(media: ApiMedia): void {
+    this.forceHideSearch();
+    this.router.navigateByUrl(this.mediaNavigation.buildUrl(media), { state: { media } });
   }
 
   onSearchBlur() {

@@ -88,12 +88,17 @@ export class WpMediaService {
   }
 
   // Buscador Universal
-  searchMedia(query: string, limit: number = 24): Observable<{posts: ApiMedia[], total: number}> {
-    return this.http.get<{error: boolean, data: {posts: ApiMedia[], pagination?: any}}>(`${this.baseUrl}/search?postType=any&q=${query}&postsPerPage=${limit}`)
-      .pipe(map(res => ({
-        posts: res.data.posts || [],
-        total: res.data.pagination?.total || 0
-      })));
+  searchMedia(query: string, limit: number = 24, page: number = 1): Observable<{posts: ApiMedia[], total: number, hasMore: boolean}> {
+    return this.http.get<{error: boolean, data: {posts: ApiMedia[], pagination?: any}}>(`${this.baseUrl}/search?postType=any&q=${encodeURIComponent(query)}&postsPerPage=${limit}&page=${page}`)
+      .pipe(map(res => {
+        const posts = res.data.posts || [];
+        const pagination = res.data.pagination;
+        return {
+          posts,
+          total: pagination?.total || 0,
+          hasMore: pagination ? pagination.current_page < pagination.last_page : posts.length >= limit,
+        };
+      }));
   }
 
   // Obtenemos listado por Tipo y Pagina
