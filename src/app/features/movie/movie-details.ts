@@ -802,22 +802,16 @@ import { I18nService } from '@core/i18n/i18n.service';
 
         <!-- THEATER MODE MODAL (OVERLAY DE PANTALLA COMPLETA) -->
         @if (isTheaterMode()) {
-          <div class="fixed inset-0 z-100 bg-black flex flex-col animate-fade-in overflow-hidden"
-               (mousemove)="onPlayerInteraction()"
-               (click)="onPlayerInteraction()"
-               (touchstart)="onPlayerInteraction()">
+          <div class="fixed inset-0 z-100 bg-black flex flex-col animate-fade-in overflow-hidden">
 
-          <!-- Top Bar: Título + Cerrar (Flotante) -->
-          <div class="absolute top-0 left-0 right-0 px-4 md:px-6 py-3 bg-linear-to-b from-black/90 to-transparent z-50 transition-all duration-500"
-               [class.opacity-0]="!showControls()"
-               [class.-translate-y-full]="!showControls()"
-               [class.pointer-events-none]="!showControls()">
+          <!-- Top Bar: Título + Cerrar (flotante) -->
+          <div class="absolute top-0 left-0 right-0 z-50 px-4 md:px-6 py-3 bg-linear-to-b from-black/90 to-transparent">
             <div class="flex items-center justify-between max-w-7xl mx-auto">
-              <h2 class="text-white font-bold tracking-wide text-xs md:text-lg uppercase drop-shadow-md truncate flex-1 mr-4">
+              <h2 class="text-white font-bold tracking-wide text-sm md:text-lg uppercase drop-shadow-md truncate flex-1 mr-4">
                 {{ movie()?.title }} <span class="mx-1 text-df-accent">•</span> <span class="font-normal text-gray-400 capitalize">{{ currentEmbed()?.server || i18n.t('details.server') }}</span>
               </h2>
-              <button (click)="isTheaterMode.set(false)" class="text-white bg-white/10 hover:bg-df-accent border border-white/10 rounded-full p-2.5 transition-all backdrop-blur-md cursor-pointer shadow-2xl shrink-0 active:scale-90">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-7 md:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <button (click)="isTheaterMode.set(false)" aria-label="Cerrar reproductor" class="text-white bg-white/10 hover:bg-df-accent border border-white/10 rounded-full p-3 md:p-2.5 transition-all backdrop-blur-md cursor-pointer shadow-2xl shrink-0 active:scale-90">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -885,27 +879,17 @@ import { I18nService } from '@core/i18n/i18n.service';
                  </div>
                }
 
-               <!-- Interaction Overlay: Captures first tap when controls are hidden -->
-               @if (!showControls()) {
-                 <div class="absolute inset-0 z-40 bg-transparent cursor-pointer"
-                      (click)="onPlayerInteraction()"
-                      (touchstart)="onPlayerInteraction()">
-                 </div>
-               }
              }
 
-             <!-- Botón flotante "¿No funciona?" (Hides with controls) -->
-             <div class="absolute bottom-24 right-4 md:right-8 z-50 transition-all duration-500"
-                  [class.opacity-0]="!showControls()"
-                  [class.translate-y-10]="!showControls()"
-                  [class.pointer-events-none]="!showControls()">
+             <!-- Botón flotante "¿No funciona?" -->
+             <div class="absolute bottom-20 right-3 md:bottom-24 md:right-8 z-50">
                 @if (!showHelperPanel()) {
-                  <button (click)="showHelperPanel.set(true)"
-                          class="bg-black/60 hover:bg-df-accent text-white text-[10px] md:text-xs font-bold px-4 py-2.5 rounded-full border border-white/20 backdrop-blur-md cursor-pointer transition-all shadow-lg flex items-center gap-2">
+                  <button (click)="showHelperPanel.set(true)" [attr.aria-label]="i18n.t('details.problemsVideo')"
+                          class="bg-black/60 hover:bg-df-accent text-white text-[10px] md:text-xs font-bold px-3 py-2.5 md:px-4 rounded-full border border-white/20 backdrop-blur-md cursor-pointer transition-all shadow-lg flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    {{ i18n.t('details.problemsVideo') }}
+                    <span class="hidden sm:inline">{{ i18n.t('details.problemsVideo') }}</span>
                   </button>
                 } @else {
                   <!-- Panel de ayuda expandido -->
@@ -939,34 +923,31 @@ import { I18nService } from '@core/i18n/i18n.service';
                   </div>
                 }
               </div>
+          </div>
 
-              <!-- Server Selector Capsule (Only in Theater Mode) -->
-              <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-full max-w-fit px-4"
-                   [class.opacity-0]="!showControls()"
-                   [class.translate-y-full]="!showControls()"
-                   [class.pointer-events-none]="!showControls()">
-                <div class="bg-zinc-900/90 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-3 overflow-hidden">
-                  <span class="hidden md:block text-[10px] font-black text-gray-500 uppercase tracking-widest border-r border-white/10 pr-3 mr-1">{{ i18n.t('details.servers') }}</span>
-              </div>
-                  <div class="flex overflow-x-auto hide-scrollbar gap-2 max-w-[80vw] md:max-w-4xl snap-x">
-                    @for (embed of allEmbeds(); track $index) {
-                      <button (click)="$event.stopPropagation(); changeTheaterServer($index)"
-                              [class.bg-df-accent]="selectedEmbedIndex() === $index"
-                              [class.text-white]="selectedEmbedIndex() === $index"
-                              [class.shadow-df-glow]="selectedEmbedIndex() === $index"
-                              [class.scale-105]="selectedEmbedIndex() === $index"
-                              [class.border-df-accent]="selectedEmbedIndex() === $index"
-                              [class.bg-white/5]="selectedEmbedIndex() !== $index"
-                              [class.text-gray-400]="selectedEmbedIndex() !== $index"
-                               [class.border-white/10]="selectedEmbedIndex() !== $index"
-                              class="shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-xl text-[10px] md:text-xs font-black transition-all border cursor-pointer hover:bg-white/10 active:scale-95">
-                        {{ embed.server || i18n.t('details.serverFallback', { n: $index + 1 }) }} ({{ embed.lang }})
-                      </button>
-                    }
-                  </div>
-                </div>
+          <!-- Selector de servidores: barra inferior en móvil, cápsula flotante en escritorio -->
+          <div class="relative pointer-fine:absolute pointer-fine:bottom-6 pointer-fine:left-1/2 pointer-fine:-translate-x-1/2 z-50 shrink-0 w-full pointer-fine:w-auto pointer-fine:max-w-fit px-3 py-2 bg-black pointer-fine:p-0 pointer-fine:bg-transparent">
+            <div class="bg-zinc-900/90 backdrop-blur-xl border border-white/10 px-3 md:px-4 py-2.5 md:py-3 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-3 overflow-hidden">
+              <span class="hidden md:block text-[10px] font-black text-gray-500 uppercase tracking-widest border-r border-white/10 pr-3 mr-1">{{ i18n.t('details.servers') }}</span>
+              <div class="flex overflow-x-auto hide-scrollbar gap-2 w-full md:w-auto max-w-full md:max-w-4xl snap-x">
+                @for (embed of allEmbeds(); track $index) {
+                  <button (click)="$event.stopPropagation(); changeTheaterServer($index)"
+                          [class.bg-df-accent]="selectedEmbedIndex() === $index"
+                          [class.text-white]="selectedEmbedIndex() === $index"
+                          [class.shadow-df-glow]="selectedEmbedIndex() === $index"
+                          [class.scale-105]="selectedEmbedIndex() === $index"
+                          [class.border-df-accent]="selectedEmbedIndex() === $index"
+                          [class.bg-white/5]="selectedEmbedIndex() !== $index"
+                          [class.text-gray-400]="selectedEmbedIndex() !== $index"
+                          [class.border-white/10]="selectedEmbedIndex() !== $index"
+                          class="shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-xl text-[10px] md:text-xs font-black transition-all border cursor-pointer hover:bg-white/10 active:scale-95">
+                    {{ embed.server || i18n.t('details.serverFallback', { n: $index + 1 }) }} ({{ embed.lang }})
+                  </button>
+                }
               </div>
             </div>
+          </div>
+        </div>
         }
       }
     </div>
@@ -1003,8 +984,6 @@ export class MovieDetailsComponent {
   lightboxIndex = signal<number | null>(null);
   shareCopied = signal(false);
   showTrailerPlayer = signal(false);
-  showControls = signal(true);
-  private controlsTimer: any;
 
   selectedSeason = signal<string>('1');
   selectedEpisodeId = signal<string | number | undefined>(undefined);
@@ -1016,22 +995,6 @@ export class MovieDetailsComponent {
   iframeLoading = signal(false);
   playerActivated = signal(false);
 
-
-  public onPlayerInteraction(): void {
-    if (!this.isTheaterMode()) return;
-    this.showControls.set(true);
-    this.resetControlsTimer();
-  }
-
-  public resetControlsTimer(): void {
-    if (this.controlsTimer) clearTimeout(this.controlsTimer);
-    this.controlsTimer = setTimeout(() => {
-      // No ocultar si el panel de ayuda está abierto
-      if (!this.showHelperPanel()) {
-        this.showControls.set(false);
-      }
-    }, 3500);
-  }
 
   mediaState = toSignal(
     combineLatest([toObservable(this.typeSlug), toObservable(this.slug)]).pipe(
@@ -1134,7 +1097,6 @@ export class MovieDetailsComponent {
   /** Called when user explicitly selects a server in Theater mode */
   changeTheaterServer(index: number): void {
     this.selectedEmbedIndex.set(index);
-    this.resetControlsTimer();
     this.resetPlayerState();
     // (We intentionally DO NOT re-activate automatically.
     // The user must click the explicit play button in the backdrop to prevent accidental loads)
@@ -1399,19 +1361,6 @@ export class MovieDetailsComponent {
         });
         this.loader?.reset();
       }
-    });
-
-    // Efecto para gestión de controles en Modo Teatro
-    effect(() => {
-      const theater = this.isTheaterMode();
-      untracked(() => {
-        if (theater) {
-          this.resetControlsTimer();
-        } else {
-          this.showControls.set(true);
-          if (this.controlsTimer) clearTimeout(this.controlsTimer);
-        }
-      });
     });
 
     // Efecto para SEO, Historial y Reset de Estado
