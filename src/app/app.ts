@@ -73,9 +73,7 @@ export class App {
          // Added a small delay so the animation feels intentional and allows components inside the router-outlet to fully paint.
          if (!this.hasInitialized()) {
            this.hasInitialized.set(true);
-           setTimeout(() => {
-             this.isAppReady.set(true);
-           }, 800);
+           this.isAppReady.set(true);
          }
       });
 

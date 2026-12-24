@@ -1,4 +1,4 @@
-<df-splash-screen [isReady]="isAppReady()" />
+@if (!isAppReady()) { <df-splash-screen [isReady]="false" /> }
 <df-pwa-install-banner />
 
 @if (!networkService.isOnline()) {

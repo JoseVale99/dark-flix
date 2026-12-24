@@ -6,8 +6,6 @@ import {
 } from '@angular/core';
 import {
   provideRouter,
-  withPreloading,
-  PreloadAllModules,
   withViewTransitions,
   withComponentInputBinding,
   TitleStrategy,
@@ -24,7 +22,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withPreloading(PreloadAllModules), withViewTransitions(), withComponentInputBinding()),
+    provideRouter(routes, withViewTransitions(), withComponentInputBinding()),
     { provide: TitleStrategy, useClass: I18nTitleStrategy },
     provideHttpClient(
       withFetch(),
