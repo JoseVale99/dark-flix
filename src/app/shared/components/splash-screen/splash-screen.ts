@@ -23,7 +23,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
         <!-- Logo with subtle breathing animation using Tailwind arbitrary values -->
         <div class="relative animate-[pulse_3s_ease-in-out_infinite]">
-          <img src="/images/logo/dark-flix.png" alt="DarkFlix" class="h-16 md:h-20 object-contain drop-shadow-df-glow" />
+          <img src="/images/logo/dark-flix.svg" alt="DarkFlix" class="h-16 md:h-20 object-contain " />
         </div>
 
         <!-- Premium modern spinner -->

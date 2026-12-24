@@ -17,7 +17,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 
       <!-- Header: Logo PNG -->
       <div class="absolute top-0 left-0 w-full p-5 md:p-8 flex items-center justify-between z-200">
-        <img src="images/logo/dark-flix.png" class="h-8 md:h-12 object-contain" alt="DarkFlix">
+        <img src="images/logo/dark-flix.svg" class="h-8 md:h-12 object-contain" alt="DarkFlix">
         <df-language-switcher />
       </div>
 

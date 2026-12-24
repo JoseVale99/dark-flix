@@ -24,19 +24,19 @@ import { ApiMedia } from '@models';
          [class.shadow-lg]="isScrolled() || isSearchActive()"
          [class.py-4]="!isScrolled() && !isSearchActive()"
          [class.py-2]="isScrolled() || isSearchActive()"
-         [class.bg-gradient-to-b]="!isScrolled() && !isSearchActive()"
+         [class.bg-linear-to-b]="!isScrolled() && !isSearchActive()"
          [class.from-black]="!isScrolled() && !isSearchActive()"
          [class.to-transparent]="!isScrolled() && !isSearchActive()">
 
-      <div class="max-w-400 mx-auto px-4 md:px-8 flex items-center justify-between">
+      <div class="max-w-[1920px] mx-auto px-[clamp(1.25rem,5vw,5rem)] flex items-center justify-between">
 
         <!-- Logo -->
         <a routerLink="/" class="flex flex-col select-none cursor-pointer group">
-          <img src="/images/logo/dark-flix.png" alt="DarkFlix" class="h-9 md:h-12 object-contain drop-shadow-lg group-hover:scale-105 transition-transform duration-300">
+          <img src="/images/logo/dark-flix.svg" alt="DarkFlix" class="h-8 md:h-10 object-contain transition-opacity group-hover:opacity-85">
         </a>
 
         <!-- Desktop Global Navigation -->
-        <div class="hidden lg:flex items-center gap-6 ml-10 flex-1 text-sm font-medium text-gray-400">
+        <div class="hidden md:flex items-center gap-4 xl:gap-7 ml-6 flex-1 text-sm font-medium text-gray-400">
            <a routerLink="/" routerLinkActive="font-bold text-white drop-shadow-md" [routerLinkActiveOptions]="{exact: true}" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.home') }}</a>
           <a routerLink="/series" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.series') }}</a>
           <a routerLink="/movies" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.movies') }}</a>
@@ -50,14 +50,13 @@ import { ApiMedia } from '@models';
           <df-language-switcher class="shrink-0" />
 
           <!-- Lupa Trigger (Botón de Búsqueda Fijo) -->
-          <div class="flex items-center justify-end">
-               <svg xmlns="http://www.w3.org/2000/svg"
-                    (click)="toggleSearch()"
+          <button type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-10 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
+               <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
                     fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
                     class="w-6 h-6 md:w-7 md:h-7 text-white cursor-pointer hover:text-df-accent transition-colors drop-shadow-md hover:scale-110">
                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                </svg>
-          </div>
+          </button>
 
           <!-- Avatar del Perfil Activo -->
           @if (profileService.activeProfile(); as profile) {
@@ -97,7 +96,7 @@ import { ApiMedia } from '@models';
 
         <!-- Controles Superiores del Modal -->
         <div class="flex justify-between items-center mb-6">
-           <h2 class="text-df-accent font-black tracking-widest text-lg md:text-xl uppercase drop-shadow-df-glow-sm">{{ i18n.t('nav.globalSearch') }}</h2>
+           <h2 class="text-df-accent font-black tracking-widest text-lg md:text-xl uppercase -sm">{{ i18n.t('nav.globalSearch') }}</h2>
            <button (click)="forceHideSearch()" class="bg-white/5 hover:bg-df-accent transition-colors rounded-full p-2 md:p-3 border border-white/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -216,9 +215,10 @@ export class TopNavComponent {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      window.addEventListener('scroll', () => {
-        this.isScrolled.set(window.scrollY > 0);
-      });
+      const updateScroll = () => this.isScrolled.set(window.scrollY > 0);
+      updateScroll();
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      this.destroyRef.onDestroy(() => window.removeEventListener('scroll', updateScroll));
     }
 
     // Bloquea el scroll del documento mientras el overlay está abierto
