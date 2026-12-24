@@ -33,4 +33,10 @@ describe('WpImagePipe', () => {
 
     expect(pipe.transform(mockPost, 'backdrop')).toBe('https://hackstore.mx/wp-content/uploads/backdrops/bg.webp');
   });
+  it('no genera una petición al directorio de uploads si no hay imágenes', () => {
+    const media = { images: { poster: '', backdrop: '', logo: '' } } as ApiMedia;
+    expect(pipe.transform(media, 'poster')).toBe('');
+    expect(pipe.transform(media, 'backdrop')).toBe('');
+    expect(pipe.transform(media, 'logo')).toBe('');
+  });
 });

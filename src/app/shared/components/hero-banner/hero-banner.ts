@@ -1,256 +1,90 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  inject,
-  computed,
-  signal,
-  afterNextRender,
-  PLATFORM_ID,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DomSanitizer } from '@angular/platform-browser';
-import { isPlatformBrowser } from '@angular/common';
 import { ApiMedia } from '@models';
-import { LazyImageDirective } from '@shared/directives/lazy-image';
 import { WpImagePipe } from '@shared/pipes/wp-image';
-import { BadgeComponent } from '@shared/components/badge/badge';
-import { PosterPlaceholderComponent } from '@shared/components/poster-placeholder/poster-placeholder';
 import { MediaUrlPipe } from '@shared/pipes/media-url.pipe';
 import { I18nService } from '@core/i18n/i18n.service';
 
 @Component({
   selector: 'df-hero-banner',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
-    LazyImageDirective,
-    WpImagePipe,
-    BadgeComponent,
-    MediaUrlPipe,
-    PosterPlaceholderComponent,
-  ],
+  imports: [RouterLink, MediaUrlPipe],
   template: `
-    <div
-      class="relative w-full h-[75vh] md:h-[85vh] flex flex-col justify-center overflow-hidden px-4 md:px-20 mb-8 md:mb-12 border-b border-gray-800"
-    >
-      <!-- Capa 1: Fondo atmosférico (Súper desenfocado para disimular backdrops baja res) -->
-      @if (featuredPost() && !trailerReady() && backdropUrl()) {
-        <img
-          dfLazyImage
-          [lazySrc]="backdropUrl()"
-          class="absolute inset-0 w-full h-full object-cover z-0 blur-[60px] md:blur-[100px] scale-150 opacity-50 mix-blend-screen"
-          alt="Atmosphere"
-        />
+    <section class="relative isolate flex min-h-[58svh] md:min-h-[64svh] w-full items-end md:items-center overflow-hidden">
+      @if (artwork(); as art) {
+        <img [src]="art.src" [attr.srcset]="art.srcset" [attr.sizes]="art.srcset ? '100vw' : null"
+             alt="" fetchpriority="high" loading="eager" decoding="async"
+             (error)="onArtworkError(art.src)"
+             class="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-[center_28%] md:object-[center_22%]"
+             [class.md:max-w-[1000px]]="!art.srcset" />
       }
-
-      <!-- Capa 2: Imagen real de fondo (siempre visible hasta que el vídeo esté listo) -->
-      @if (featuredPost() && !trailerReady() && backdropUrl()) {
-        <img
-          dfLazyImage
-          [lazySrc]="backdropUrl()"
-          class="absolute inset-0 w-full h-full object-cover object-top z-1 opacity-60"
-          alt="Backdrop"
-        />
-      }
-
-      <!-- Capa 2b: Trailer de YouTube — solo desktop, solo tras 2 seg de delay -->
-      @if (trailerReady() && trailerUrl()) {
-        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-black">
-          <iframe
-            [src]="trailerUrl()"
-            class="absolute top-1/2 left-1/2 w-[150vw] h-[150vh] -translate-x-1/2 -translate-y-1/2 opacity-70"
-            frameborder="0"
-            allow="autoplay; encrypted-media"
-            allowfullscreen
-          >
-          </iframe>
-        </div>
-      }
-
-      <!-- Dimmer general y Gradiente base -->
-      <div
-        class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-df-background via-df-background/70 to-transparent z-2"
-      ></div>
-      <div
-        class="absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-black/60 to-transparent z-2 pointer-events-none"
-      ></div>
-
-      <!-- Contenedor Principal (Grid/Flex) -->
-      <div
-        class="relative z-20 flex flex-col md:flex-row items-center justify-between w-full max-w-7xl mx-auto pt-10 md:pt-20 gap-8 md:gap-4"
-      >
-        <!-- Mitad Izquierda: Contenido (Logo/Text/CTA) -->
-        <div
-          class="w-full md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left"
-        >
-          <div class="flex items-center gap-2 mb-4">
-            <df-badge variant="accent" [text]="i18n.t('hero.topHit')" />
-            <span
-              class="text-xs md:text-sm tracking-widest text-df-accent font-bold drop-shadow-md shadow-black"
-              >{{ i18n.t('hero.trending') }}</span
-            >
-          </div>
-
-          @if (featuredPost()?.images?.logo) {
-            <img
-              [src]="featuredPost() | wpImage: 'logo'"
-              [alt]="$safeNavigationMigration(featuredPost()?.title)"
-              class="w-full max-w-62.5 md:max-w-md h-auto mb-6 object-contain drop-shadow-2xl"
-              loading="eager"
-            />
-          } @else {
-            <h1
-              class="text-5xl md:text-7xl font-black text-white uppercase tracking-tight leading-none mb-6 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)]"
-              [innerHTML]="featuredPost()?.title || i18n.t('hero.worldExclusive')"
-            ></h1>
+      <div class="absolute inset-0 -z-10 bg-linear-to-t from-df-background via-df-background/60 to-df-background/10 md:bg-linear-to-r md:from-df-background md:via-df-background/55 md:to-transparent pointer-events-none"></div>
+      <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-df-background to-transparent pointer-events-none"></div>
+      <div class="relative w-full max-w-[1920px] mx-auto px-[clamp(1.25rem,5vw,5rem)] pt-28 pb-12 md:py-20">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-df-background/70 px-3 py-1 text-xs font-semibold text-white/90">
+            <span class="size-2 bg-df-accent rounded-full"></span>{{ i18n.t('hero.topHit') }}
+          </span>
+          <h1 class="mt-4 text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.04] tracking-tight text-white text-balance"
+              [innerHTML]="featuredPost()?.title || i18n.t('hero.worldExclusive')"></h1>
+          @if (featuredPost(); as post) {
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-white/75 font-medium">
+              @if (post.release_date) { <span>{{ post.release_date.slice(0,4) }}</span> }
+              @if (post.rating && +post.rating > 0) { <span class="rounded-md bg-white/10 px-2 py-0.5 text-amber-300">★ {{ post.rating }}</span> }
+              @if (post.runtime && +post.runtime > 0) { <span>{{ +post.runtime }} min</span> }
+            </div>
           }
-
-          <p
-            class="text-gray-200 text-sm md:text-lg lg:text-xl font-medium mb-8 line-clamp-3 md:line-clamp-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] max-w-xl"
-          >
+          <p class="mt-4 max-w-lg text-sm md:text-base leading-relaxed text-white/80 line-clamp-3 md:line-clamp-4">
             {{ featuredPost()?.overview || i18n.t('hero.noSynopsis') }}
           </p>
-
-          <div class="flex flex-wrap justify-center md:justify-start gap-4 w-full">
-            <a
-              [routerLink]="featuredPost() | mediaUrl"
-              [state]="{ media: featuredPost() }"
-              class="bg-df-accent hover:bg-df-accent-dark text-white font-bold py-3 md:py-4 px-8 md:px-12 rounded flex items-center justify-center gap-3 transition-transform hover:scale-105 active:scale-95 shadow-df-glow text-lg cursor-pointer"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                class="w-6 h-6"
-              >
-                <path d="M5 3l14 9-14 9V3z" />
-              </svg>
-              {{ i18n.t('hero.play') }}
-            </a>
-            <a
-              [routerLink]="featuredPost() | mediaUrl"
-              [state]="{ media: featuredPost() }"
-              class="bg-gray-500/30 hover:bg-gray-500/50 backdrop-blur-md border border-white/10 text-white font-bold py-3 md:py-4 px-8 md:px-10 rounded transition-colors flex justify-center items-center text-lg gap-2 cursor-pointer"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="2"
-                stroke="currentColor"
-                class="w-6 h-6"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
-                />
-              </svg>
-              {{ i18n.t('hero.moreInfo') }}
-            </a>
-          </div>
-        </div>
-
-        <!-- Mitad Derecha: Arte en Alta Definición (Póster principal en perspectiva) -->
-        <div
-          class="hidden lg:flex w-full md:w-1/2 h-full items-center justify-center relative perspective-[1000px]"
-        >
-          @if (featuredPost()) {
-            @if (hasPosterArt()) {
-              <a
-                [routerLink]="featuredPost() | mediaUrl"
-                [state]="{ media: featuredPost() }"
-                class="group/hero-poster relative block w-[320px] xl:w-100 aspect-poster rounded-2xl overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,1)] transform rotate-y-[-15deg] rotate-x-[5deg] hover:rotate-y-0 hover:rotate-x-0 hover:scale-[1.02] transition-all duration-800 ring-1 ring-white/10 cursor-pointer"
-              >
-                <img
-                  dfLazyImage
-                  [lazySrc]="posterUrl()"
-                  (error)="onPosterError()"
-                  class="w-full h-full object-cover"
-                  [alt]="$safeNavigationMigration(featuredPost()?.title)"
-                />
-                <!-- Brillo volumétrico -->
-                <div
-                  class="absolute inset-0 bg-linear-to-tr from-black/50 via-transparent to-white/10 mix-blend-overlay"
-                ></div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            @if (featuredPost(); as post) {
+              <a [routerLink]="post | mediaUrl" [state]="{ media: post }"
+                 class="inline-flex items-center gap-2 rounded-lg bg-df-accent hover:bg-df-accent-hover px-5 py-3 text-sm font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-5" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                {{ i18n.t('hero.play') }}
+              </a>
+              <a [routerLink]="post | mediaUrl" [state]="{ media: post }"
+                 class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                {{ i18n.t('hero.moreInfo') }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </a>
             } @else {
-              <a
-                [routerLink]="featuredPost() | mediaUrl"
-                [state]="{ media: featuredPost() }"
-                class="relative block w-[320px] xl:w-100 aspect-poster rounded-2xl overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,1)] transform rotate-y-[-15deg] rotate-x-[5deg] hover:rotate-y-0 hover:rotate-x-0 hover:scale-[1.02] transition-all duration-800 ring-1 ring-white/10 cursor-pointer"
-              >
-                <df-poster-placeholder [title]="featuredPost()?.title || ''" />
-              </a>
+              <a routerLink="/movies" class="rounded-lg bg-df-accent hover:bg-df-accent-hover px-5 py-3 text-sm font-bold text-white">{{ i18n.t('nav.movies') }}</a>
             }
-          }
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   `,
 })
 export class HeroBannerComponent {
-  public readonly i18n = inject(I18nService);
+  readonly i18n = inject(I18nService);
   featuredPost = input<ApiMedia | undefined>();
-  private sanitizer = inject(DomSanitizer);
-  private platformId = inject(PLATFORM_ID);
   private readonly wpImage = new WpImagePipe();
+  // Gallery paths are supplied by the existing API and already used in the detail view.
+  // Request just one correctly sized image; no extra metadata request is needed.
+  private readonly failedSources = signal<ReadonlySet<string>>(new Set());
+  readonly galleryPath = computed(() => this.featuredPost()?.gallery?.split(/\r?\n/)
+    .map(path => path.trim())
+    .find(path => /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(path)) ?? '');
 
-  backdropUrl = computed(() => this.wpImage.transform(this.featuredPost(), 'backdrop'));
-
-  /** Poster actual; vacío si no existe o si la imagen falló al cargar. */
-  posterUrl = computed(() =>
-    this.posterFailedId() === this.featuredPost()?._id
-      ? ''
-      : this.wpImage.transform(this.featuredPost(), 'poster'),
-  );
-
-  hasPosterArt = computed(() => !!this.posterUrl());
-
-  posterFailedId = signal<string | number | null>(null);
-
-  onPosterError(): void {
-    this.posterFailedId.set(this.featuredPost()?._id ?? null);
-  }
-
-  /** Se activa solo en desktop tras 2 segundos de delay para no bloquear el primer render */
-  trailerReady = signal(false);
-
-  constructor() {
-    afterNextRender(() => {
-      // Solo en desktop (md breakpoint = 768px) para no gastar datos móviles
-      if (!isPlatformBrowser(this.platformId)) return;
-      if (window.matchMedia('(min-width: 768px)').matches) {
-        setTimeout(() => this.trailerReady.set(true), 2000);
-      }
-    });
-  }
-
-  trailerUrl = computed(() => {
+  readonly artwork = computed(() => {
     const post = this.featuredPost();
-    if (!post || !post.trailer) return null;
-
-    // Si el trailer ya es un ID directo de 11 caracteres (ej. "hiD3zk0ZRFg")
-    let videoId = '';
-    if (post.trailer.length === 11 && !post.trailer.includes('/')) {
-      videoId = post.trailer;
-    } else {
-      // Buscar si es URL completa de YouTube
-      const match = post.trailer.match(
-        /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))((\w|-){11})/,
-      );
-      if (match && match[1]) {
-        videoId = match[1];
-      }
+    const path = this.galleryPath();
+    const large = path ? 'https://image.tmdb.org/t/p/w1280' + path : '';
+    const failed = this.failedSources();
+    if (large && !failed.has(large)) {
+      return {
+        src: large,
+        srcset: 'https://image.tmdb.org/t/p/w780' + path + ' 780w, ' + large + ' 1280w',
+      };
     }
-
-    if (videoId) {
-      // URL de YouTube optimizada para Background
-      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist=${videoId}&modestbranding=1&playsinline=1&iv_load_policy=3`;
-      return this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
-    }
-
-    return null;
+    const fallback = this.wpImage.transform(post, 'backdrop');
+    return fallback && !failed.has(fallback) ? { src: fallback, srcset: null } : null;
   });
+
+  onArtworkError(source: string): void {
+    this.failedSources.update(previous => new Set([...previous, source]));
+  }
 }
