@@ -29,7 +29,7 @@ describe('MediaCardComponent', () => {
       title: 'Prueba', 
       slug: 'prueba', 
       overview: '',
-      images: { poster: '', backdrop: '', logo: '' } 
+      images: { poster: '/fixtures/poster.webp', backdrop: '', logo: '' }
     } as unknown as ApiMedia);
 
     // Mockear el output para escucharlo
@@ -55,7 +55,7 @@ describe('MediaCardComponent', () => {
         componentRef.setInput('media', randomMedia as unknown as ApiMedia);
         fixture.detectChanges();
 
-        const cardElement = fixture.nativeElement.querySelector('.aspect-poster');
+        const cardElement = fixture.nativeElement.querySelector('a[href]');
         cardElement.click();
 
         // Verificamos propiedad

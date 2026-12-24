@@ -45,12 +45,12 @@ export const es = {
   'search.emptyHint': 'Escribe en la barra superior para descubrir contenido espectacular.',
 
   // ── Hero / portada ───────────────────────────────────────────
-  'hero.topHit': 'TOP HIT',
-  'hero.trending': 'TENDENCIA MUNDIAL',
-  'hero.worldExclusive': 'EXCLUSIVA MUNDIAL',
+  'hero.topHit': 'Destacado',
+  'hero.trending': 'En tendencia',
+  'hero.worldExclusive': 'Encuentra tu próxima historia',
   'hero.noSynopsis': 'Sinopsis no disponible en este momento.',
-  'hero.play': 'REPRODUCIR',
-  'hero.moreInfo': 'MÁS INFO',
+  'hero.play': 'Ver ahora',
+  'hero.moreInfo': 'Más información',
 
   // ── Tarjetas / grids / sliders ───────────────────────────────
   'card.openAria': 'Abrir {{title}}',
@@ -58,8 +58,10 @@ export const es = {
   'card.toggleList': 'Añadir/Quitar de Mi Lista',
   'card.watchNow': 'Ver ahora',
   'grid.empty': 'Aún no hay contenido disponible.',
-  'slider.exploreAll': 'Explorar todos ❯',
+  'slider.exploreAll': 'Ver más',
   'slider.empty': 'No hay contenido disponible.',
+  'slider.previous': 'Anterior',
+  'slider.next': 'Siguiente',
   'poster.noPoster': 'Sin portada',
 
   // ── PWA ──────────────────────────────────────────────────────
@@ -301,20 +303,22 @@ export const en: Record<TranslationKey, string> = {
   'search.tryKeywords': 'Try searching with other keywords or the title of the movie.',
   'search.emptyHint': 'Type in the top bar to discover amazing content.',
 
-  'hero.topHit': 'TOP HIT',
-  'hero.trending': 'TRENDING WORLDWIDE',
-  'hero.worldExclusive': 'WORLD EXCLUSIVE',
+  'hero.topHit': 'Featured',
+  'hero.trending': 'Trending',
+  'hero.worldExclusive': 'Find your next story',
   'hero.noSynopsis': 'Synopsis not available at the moment.',
-  'hero.play': 'PLAY',
-  'hero.moreInfo': 'MORE INFO',
+  'hero.play': 'Watch now',
+  'hero.moreInfo': 'More info',
 
   'card.openAria': 'Open {{title}}',
   'card.watchAria': 'Watch {{title}}',
   'card.toggleList': 'Add/Remove from My List',
   'card.watchNow': 'Watch now',
   'grid.empty': 'No content available yet.',
-  'slider.exploreAll': 'Explore all ❯',
+  'slider.exploreAll': 'Explore all',
   'slider.empty': 'No content available.',
+  'slider.previous': 'Previous',
+  'slider.next': 'Next',
   'poster.noPoster': 'No poster',
 
   'pwa.title': 'Install DarkFlix',

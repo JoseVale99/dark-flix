@@ -12,7 +12,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 @Component({
   selector: 'df-media-card',
   template: `
-    <div class="group/card relative aspect-poster bg-df-card rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:z-50 hover:shadow-[0_20px_40px_rgba(0,0,0,0.8)] hover:ring-1 hover:ring-white/20">
+    <div class="group/card relative aspect-poster bg-df-card rounded-lg overflow-hidden ring-1 ring-white/10 transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:ring-white/30 focus-within:ring-df-accent">
 
       @if (posterUrl() && !imageLoaded()) {
         <df-skeleton-card class="absolute inset-0 z-0" />
@@ -22,10 +22,11 @@ import { I18nService } from '@core/i18n/i18n.service';
       @if (posterUrl()) {
         <img dfLazyImage
              [lazySrc]="posterUrl()"
+             decoding="async"
              [alt]="media().title"
              (load)="imageLoaded.set(true)"
              (error)="posterFailed.set(true)"
-             class="w-full h-full object-cover transition-all duration-500 ease-out group-hover/card:scale-105 group-hover/card:brightness-[0.72]"
+             class="w-full h-full object-cover transition-opacity duration-200 group-hover/card:brightness-[0.88]"
              [class.opacity-0]="!imageLoaded()" />
       } @else {
         <df-poster-placeholder class="z-0" />
@@ -60,7 +61,7 @@ import { I18nService } from '@core/i18n/i18n.service';
         <button (click)="$event.stopPropagation(); myListService.toggleList(media())"
               [title]="i18n.t('card.toggleList')"
               class="group/fav p-1.5 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 transition-all shadow-md backdrop-blur cursor-pointer
-                     opacity-100 md:opacity-0 md:group-hover/card:opacity-100">
+                     opacity-100 md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100">
         @if (myListService.isInList(media()._id)) {
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -108,11 +109,11 @@ import { I18nService } from '@core/i18n/i18n.service';
            [attr.aria-label]="i18n.t('card.watchAria', { title: media().title })"
            class="pointer-events-auto absolute left-2.5 right-2.5 md:left-3 md:right-3 bottom-2.5 md:bottom-3 hidden md:flex items-center justify-center gap-1.5 py-2 rounded-full
                   bg-linear-to-b from-df-accent to-df-accent-dark text-white
-                  text-[11px] font-black uppercase tracking-wider
-                  shadow-df-glow transition-all duration-300 cursor-pointer
+                  text-[11px] font-semibold
+                  transition-[opacity,transform,background-color] duration-200 cursor-pointer
                   opacity-0 translate-y-3
-                  group-hover/card:opacity-100 group-hover/card:translate-y-0
-                  hover:from-df-accent-hover hover:to-df-accent-strong hover:shadow-df-glow-lg active:scale-[0.97]">
+                  group-hover/card:opacity-100 group-hover/card:translate-y-0 group-focus-within/card:opacity-100 group-focus-within/card:translate-y-0
+                  hover:from-df-accent-hover hover:to-df-accent-strong  active:scale-[0.97]">
           <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 shrink-0">
             <path d="M8 5v14l11-7z"/>
           </svg>

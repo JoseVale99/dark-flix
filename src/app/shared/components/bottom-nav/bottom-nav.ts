@@ -35,9 +35,9 @@ import { I18nService } from '@core/i18n/i18n.service';
       </div>
     }
 
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-df-background/95 backdrop-blur-xl border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.8)] pt-3 pb-6 px-2 md:hidden">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-df-background/98 border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.8)] pt-3 pb-6 px-2 md:hidden">
       <!-- MÁXIMO 4 ÍTEMS, limpios y espaciados -->
-      <ul class="flex justify-between items-center text-[10px] font-bold text-gray-500 uppercase tracking-wider w-full">
+      <ul class="flex justify-between items-center text-[10px] font-bold text-gray-500 w-full">
         
         <!-- Tab 1: Inicio -->
         <li class="flex-1">
@@ -49,7 +49,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 
         <!-- Tab 2: Buscar -->
         <li class="flex-1">
-          <a routerLink="/categories" routerLinkActive="text-df-accent scale-110 drop-shadow-df-glow-sm" class="flex flex-col items-center gap-1 transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]">
+          <a routerLink="/search" routerLinkActive="text-df-accent scale-110 drop-shadow-df-glow-sm" class="flex flex-col items-center gap-1 transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 mb-0.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <span class="text-[10px]">{{ i18n.t('nav.search') }}</span>
           </a>

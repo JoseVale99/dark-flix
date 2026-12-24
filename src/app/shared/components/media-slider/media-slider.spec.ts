@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MediaSliderComponent } from './media-slider';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { ApiMedia } from '@models';
+import { provideRouter } from '@angular/router';
 import { ComponentRef, signal } from '@angular/core';
 
 describe('MediaSliderComponent', () => {
@@ -18,7 +19,7 @@ describe('MediaSliderComponent', () => {
     } as any;
 
     await TestBed.configureTestingModule({
-      imports: [MediaSliderComponent]
+      imports: [MediaSliderComponent], providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(MediaSliderComponent);
@@ -44,5 +45,14 @@ describe('MediaSliderComponent', () => {
 
   it('debe tener un array vacío de items o el configurado', () => {
     expect(component.mediaItems().length).toBe(0);
+  });
+  it('muestra un enlace real al catálogo si está configurado', () => {
+    componentRef.setInput('catalogLink', '/movies');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/movies"]')).toBeTruthy();
+  });
+
+  it('no muestra un enlace falso en el historial', () => {
+    expect(fixture.nativeElement.querySelector('a[href]')).toBeNull();
   });
 });

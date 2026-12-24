@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { Router } from '@angular/router';
+import { MediaNavigationService } from '@services/media-navigation';
 import { WpMediaService } from '@services/wp-media';
 import { WatchHistoryService } from '@services/watch-history';
 import { HeroBannerComponent } from '@shared/components/hero-banner/hero-banner';
@@ -17,7 +18,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       <df-hero-banner [featuredPost]="heroPost()" />
 
       <!-- Carruseles Verdaderos Segmentados -->
-      <div class="relative z-20 -mt-8 md:-mt-16 space-y-8 md:space-y-12">
+      <div class="relative z-20 max-w-[1920px] mx-auto space-y-6 md:space-y-9">
 
         @if (watchHistory().length > 0) {
           <df-media-slider
@@ -29,18 +30,21 @@ import { I18nService } from '@core/i18n/i18n.service';
 
         <df-media-slider
           [title]="i18n.t('browse.recentMovies')"
+          catalogLink="/movies"
           [mediaItems]="moviesResponse().data || []"
           [loading]="moviesResponse().loading"
           (mediaSelected)="onMediaSelected($event)" />
 
         <df-media-slider
           [title]="i18n.t('browse.featuredSeries')"
+          catalogLink="/series"
           [mediaItems]="tvShowsResponse().data || []"
           [loading]="tvShowsResponse().loading"
           (mediaSelected)="onMediaSelected($event)" />
 
         <df-media-slider
           [title]="i18n.t('browse.popularAnime')"
+          catalogLink="/animes"
           [mediaItems]="animesResponse().data || []"
           [loading]="animesResponse().loading"
           (mediaSelected)="onMediaSelected($event)" />
@@ -55,6 +59,7 @@ export class BrowseHomeComponent {
   public readonly i18n = inject(I18nService);
   private wpService = inject(WpMediaService);
   private router = inject(Router);
+  private navigation = inject(MediaNavigationService);
   private watchHistoryService = inject(WatchHistoryService);
 
   public watchHistory = this.watchHistoryService.history;
@@ -98,10 +103,6 @@ export class BrowseHomeComponent {
   heroPost = computed(() => this.heroResponse().data);
 
   onMediaSelected(media: ApiMedia) {
-    let prefix = 'peliculas';
-    if (media.type === 'tvshows') prefix = 'series';
-    else if (media.type === 'animes') prefix = 'animes';
-
-    void this.router.navigate(['/' + prefix, media.slug], { state: { media } });
+    void this.router.navigateByUrl(this.navigation.buildUrl(media), { state: { media } });
   }
 }

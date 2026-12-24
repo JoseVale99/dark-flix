@@ -24,14 +24,14 @@ interface CatalogQuery {
   imports: [MediaGridComponent, FormsModule, FilterDropdownComponent],
   providers: [MediaUrlPipe],
   template: `
-    <div class="max-w-400 mx-auto px-4 md:px-8 pt-8 pb-24 md:mt-8 min-h-[70vh]">
+    <div class="max-w-400 mx-auto px-5 sm:px-8 lg:px-16 pt-8 pb-24 md:mt-8 min-h-[70vh]">
 
       <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6">
-        <h1 class="text-3xl md:text-5xl font-black capitalize flex items-center gap-3">
+        <h1 class="text-3xl md:text-5xl font-bold tracking-tight flex items-center gap-3">
           {{ pageTitle() }}
         </h1>
 
-        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
           <df-filter-dropdown
             kind="genre"
             [title]="i18n.t('catalog.genre')"
@@ -71,7 +71,7 @@ interface CatalogQuery {
                <button
                  type="button"
                  [disabled]="loading()"
-                 class="group relative px-12 py-4 bg-linear-to-r from-df-accent to-df-accent-dark hover:from-df-accent-hover hover:to-df-accent-strong active:scale-95 disabled:opacity-75 disabled:pointer-events-none text-white font-black tracking-widest text-sm rounded-full transition-all duration-300 shadow-df-glow hover:shadow-df-glow-lg cursor-pointer flex items-center justify-center gap-3 select-none"
+                 class="group relative px-8 py-3 bg-df-accent hover:bg-df-accent-hover active:scale-95 disabled:opacity-75 disabled:pointer-events-none text-white font-semibold text-sm rounded-lg transition-colors duration-200 cursor-pointer flex items-center justify-center gap-3 select-none"
                  (click)="loadMore()">
                  @if (loading()) {
                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -87,8 +87,8 @@ interface CatalogQuery {
                  }
                </button>
             } @else {
-               <div class="py-4 px-10 bg-df-surface border border-white/10 rounded-full shadow-2xl">
-                 <p class="text-gray-400 text-sm font-semibold tracking-wider uppercase text-center">{{ i18n.t('catalog.end') }}</p>
+               <div class="py-4 px-10 bg-df-surface border border-white/10 rounded-full ">
+                 <p class="text-gray-400 text-sm font-medium text-center">{{ i18n.t('catalog.end') }}</p>
                </div>
             }
           </div>
