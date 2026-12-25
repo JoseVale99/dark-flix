@@ -7,7 +7,7 @@ import { debounceTime, distinctUntilChanged, filter } from 'rxjs/operators';
 import { WpMediaService } from '@services/wp-media';
 import { SearchHistoryService } from '@services/search-history';
 import { ProfileService } from '@services/profile';
-import { PROFILE_ICON_PATHS, ProfileIconKey } from '@core/models/profile-icons';
+import { profileAvatarUrl } from '@core/models/profile-icons';
 import { I18nService } from '@core/i18n/i18n.service';
 import { MediaNavigationService } from '@services/media-navigation';
 import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
@@ -55,7 +55,7 @@ import { ApiMedia } from '@models';
           <button type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-8 sm:size-10 hover:bg-df-ink/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
                     fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
-                    class="w-6 h-6 md:w-7 md:h-7 text-df-ink cursor-pointer hover:text-df-accent transition-colors drop-shadow-md hover:scale-110">
+                    class="w-6 h-6 md:w-7 md:h-7 text-df-ink cursor-pointer hover:text-df-accent-text transition-colors drop-shadow-md hover:scale-110">
                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                </svg>
           </button>
@@ -66,9 +66,7 @@ import { ApiMedia } from '@models';
               <button #profileMenuTrigger type="button" [attr.aria-label]="i18n.t('nav.activeProfile')" [attr.aria-expanded]="profileMenuOpen()" (click)="profileMenuOpen.update(v => !v)"
                       class="size-8 sm:size-9 rounded-lg flex items-center justify-center cursor-pointer border-2 border-transparent hover:border-df-ink transition-all"
                       [style.background-color]="profile.color + '33'">
-                <svg viewBox="0 0 256 256" class="w-5 h-5" [style.fill]="profile.color">
-                  <path [attr.d]="getProfileIconPath(profile.avatar)" />
-                </svg>
+                <img [src]="avatarUrl(profile.avatar)" alt="" class="w-full h-full object-contain" width="96" height="96">
               </button>
 
               @if (profileMenuOpen()) {
@@ -98,8 +96,8 @@ import { ApiMedia } from '@models';
 
         <!-- Controles Superiores del Modal -->
         <div class="flex justify-between items-center mb-6">
-           <h2 class="text-df-accent font-black tracking-widest text-lg md:text-xl uppercase -sm">{{ i18n.t('nav.globalSearch') }}</h2>
-           <button (click)="forceHideSearch()" class="bg-df-ink/5 hover:bg-df-accent transition-colors rounded-full p-2 md:p-3 border border-df-ink/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
+           <h2 class="text-df-accent-text font-black tracking-widest text-lg md:text-xl uppercase -sm">{{ i18n.t('nav.globalSearch') }}</h2>
+           <button (click)="forceHideSearch()" class="bg-df-ink/5 hover:bg-df-accent hover:text-white transition-colors rounded-full p-2 md:p-3 border border-df-ink/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
              </svg>
@@ -147,7 +145,7 @@ import { ApiMedia } from '@models';
           <!-- Resultados en Modal -->
         <div class="flex-1 mt-8 w-full max-w-7xl mx-auto overflow-y-auto overscroll-contain hide-scrollbar pb-32">
           @if (searchQuery() && !isSearching() && searchResults().length === 0) {
-            <div class="flex flex-col items-center justify-center mt-20 text-df-ink/50">
+            <div class="flex flex-col items-center justify-center mt-20 text-df-muted">
                <p class="text-xl md:text-3xl font-bold">{{ i18n.t('search.noResultsFor', { query: searchQuery() }) }}</p>
                <p class="mt-2 text-sm md:text-base font-medium">{{ i18n.t('search.tryOtherWords') }}</p>
             </div>
@@ -365,7 +363,5 @@ export class TopNavComponent {
     this.router.navigate(['/profiles']);
   }
 
-  getProfileIconPath(key: string): string {
-    return PROFILE_ICON_PATHS[key as ProfileIconKey] ?? PROFILE_ICON_PATHS['user'];
-  }
+  readonly avatarUrl = profileAvatarUrl;
 }

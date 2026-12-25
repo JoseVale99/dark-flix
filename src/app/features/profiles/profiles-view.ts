@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProfileService, DfProfile } from '@services/profile';
-import { PROFILE_ICON_PATHS, PROFILE_ICON_KEYS, ProfileIconKey } from '@core/models/profile-icons';
+import { profileAvatarUrl, PROFILE_ICON_KEYS, ProfileIconKey } from '@core/models/profile-icons';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
@@ -13,7 +13,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
   imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent],
   template: `
     <main class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-df-background text-df-ink">
-      <div aria-hidden="true" class="absolute inset-0 -z-10 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-df-accent)_12%,transparent),transparent_60%)]"></div>
+      <div aria-hidden="true" class="absolute inset-0 -z-10 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-df-accent)_6%,transparent),transparent_60%)]"></div>
       <header class="df-shell flex items-center justify-between gap-3 py-6 md:py-9">
         <div>
           <img src="/images/logo/dark-flix.svg" class="df-logo-dark w-32 md:w-44" alt="DarkFlix">
@@ -29,7 +29,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
         @if (!editMode()) {
           <section class="motion-safe:animate-df-enter">
             <div class="mx-auto mb-10 max-w-xl text-center">
-              <p class="mb-3 text-sm font-semibold text-df-accent">{{ i18n.t('profiles.yours') }}</p>
+              <p class="mb-3 text-sm font-semibold text-df-accent-text">{{ i18n.t('profiles.yours') }}</p>
               <h1 class="df-page-title">{{ i18n.t('profiles.who') }}</h1>
               <p class="mt-3 text-df-muted">{{ i18n.t('profiles.select') }}</p>
             </div>
@@ -42,7 +42,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                   <div class="relative flex size-20 sm:size-24 items-center justify-center overflow-hidden rounded-2xl shadow-inner ring-1 ring-white/15"
                     [style.background]="'linear-gradient(145deg, ' + profile.color + ', #20151e 145%)'">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,.25),transparent_60%)]"></div>
-                    <svg viewBox="0 0 256 256" aria-hidden="true" class="relative size-11 sm:size-13 fill-white drop-shadow-md"><path [attr.d]="getIconPath(profile.avatar)"/></svg>
+                    <img [src]="avatarUrl(profile.avatar)" alt="" class="relative size-[85%] object-contain drop-shadow-md" width="96" height="96">
                     @if (active) {
                       <span class="absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-white text-black shadow" [attr.title]="i18n.t('profiles.active')">
                         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
@@ -63,7 +63,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
             </div>
             <div class="mt-10 text-center">
               <button type="button" (click)="editMode.set('manage')" class="inline-flex items-center gap-2 rounded-full border border-df-border bg-df-surface px-5 py-3 font-semibold text-sm hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent cursor-pointer transition-colors">
-                <svg viewBox="0 0 24 24" class="size-4 text-df-accent" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4L5 15l-1 5Z"/></svg>
+                <svg viewBox="0 0 24 24" class="size-4 text-df-accent-text" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4L5 15l-1 5Z"/></svg>
                 {{ i18n.t('profiles.manage') }}
               </button>
             </div>
@@ -72,7 +72,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
           <section class="mx-auto w-full max-w-3xl motion-safe:animate-df-enter">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <p class="text-sm font-semibold text-df-accent mb-2">{{ profileService.profiles().length }} / 4</p>
+                <p class="text-sm font-semibold text-df-accent-text mb-2">{{ profileService.profiles().length }} / 4</p>
                 <h1 class="df-page-title">{{ i18n.t('profiles.manage') }}</h1>
                 <p class="mt-3 text-sm text-df-muted">{{ i18n.t('profiles.manageHint') }}</p>
               </div>
@@ -85,7 +85,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                 <article class="rounded-2xl border border-df-border bg-df-surface p-4 sm:p-5 shadow-sm">
                   <div class="flex flex-wrap items-center gap-3">
                     <div class="size-14 shrink-0 rounded-xl flex items-center justify-center shadow-inner" [style.background]="'linear-gradient(140deg,' + profile.color + ',#20151e 145%)'">
-                      <svg viewBox="0 0 256 256" class="size-7 fill-white" aria-hidden="true"><path [attr.d]="getIconPath(profile.avatar)"/></svg>
+                      <img [src]="avatarUrl(profile.avatar)" alt="" class="size-12 object-contain" width="96" height="96">
                     </div>
                     <div class="flex-1 min-w-20">
                       <p class="font-semibold truncate">{{ profile.name }}</p>
@@ -96,7 +96,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                     <div class="flex shrink-0 gap-2">
                       <button type="button" (click)="startEdit(profile)" class="rounded-lg border border-df-border px-3 py-2 text-sm font-semibold hover:bg-df-overlay transition-colors cursor-pointer">{{ i18n.t('profiles.edit') }}</button>
                       @if (profileService.profiles().length > 1) {
-                        <button type="button" (click)="pendingDelete.set(profile.id)" class="rounded-lg px-3 py-2 text-sm font-semibold text-df-accent hover:bg-df-accent/10 transition-colors cursor-pointer">{{ i18n.t('profiles.delete') }}</button>
+                        <button type="button" (click)="pendingDelete.set(profile.id)" class="rounded-lg px-3 py-2 text-sm font-semibold text-df-accent-text hover:bg-df-accent/10 transition-colors cursor-pointer">{{ i18n.t('profiles.delete') }}</button>
                       }
                     </div>
                   </div>
@@ -122,7 +122,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
               <div class="relative flex min-h-48 flex-col items-center justify-center gap-4 overflow-hidden border-b border-df-border bg-df-elevated p-6 text-center md:border-r md:border-b-0">
                 <div class="absolute inset-0 opacity-20 pointer-events-none" [style.background]="'radial-gradient(circle at 50% 40%, ' + selectedColor() + ', transparent 65%)'"></div>
                 <div class="relative size-28 sm:size-36 rounded-3xl flex items-center justify-center shadow-xl ring-1 ring-white/20" [style.background]="'linear-gradient(140deg,' + selectedColor() + ',#20151e 145%)'">
-                  <svg viewBox="0 0 256 256" class="size-16 sm:size-20 fill-white drop-shadow-md" aria-hidden="true"><path [attr.d]="getIconPath(selectedAvatar())"/></svg>
+                  <img [src]="avatarUrl(selectedAvatar())" alt="" class="size-[86%] object-contain drop-shadow-md" width="96" height="96">
                 </div>
                 <p class="relative text-lg font-semibold break-all">{{ editName || i18n.t('profiles.namePlaceholder') }}</p>
               </div>
@@ -133,10 +133,10 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                 </div>
                 <fieldset>
                   <legend class="mb-3 text-sm font-semibold">{{ i18n.t('profiles.icon') }}</legend>
-                  <div class="grid grid-cols-6 gap-2">
+                  <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
                     @for (key of iconKeys; track key) {
-                      <button type="button" (click)="selectedAvatar.set(key)" [attr.aria-label]="i18n.t('profiles.iconLabel', {icon:key})" [attr.aria-pressed]="selectedAvatar() === key" class="aria-pressed:border-df-accent aria-pressed:bg-df-accent/10 aspect-square rounded-lg border border-df-border bg-df-elevated hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent flex items-center justify-center p-1.5 cursor-pointer transition-colors">
-                        <svg viewBox="0 0 256 256" class="w-full h-full max-w-7 max-h-7 fill-df-ink" aria-hidden="true"><path [attr.d]="getIconPath(key)"/></svg>
+                      <button type="button" (click)="selectedAvatar.set(key)" [attr.aria-label]="avatarLabel(key)" [title]="avatarLabel(key)" [attr.aria-pressed]="selectedAvatar() === key" class="aria-pressed:border-df-accent aria-pressed:bg-df-accent/10 aspect-square rounded-lg border border-df-border bg-df-elevated hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent flex items-center justify-center p-1.5 cursor-pointer transition-colors">
+                        <img [src]="avatarUrl(key)" alt="" class="w-full h-full max-w-12 max-h-12 object-contain" width="96" height="96" loading="lazy" decoding="async">
                       </button>
                     }
                   </div>
@@ -180,8 +180,9 @@ export class ProfilesViewComponent {
   iconKeys = PROFILE_ICON_KEYS;
   colors   = ProfileService.COLORS;
 
-  getIconPath(key: string): string {
-    return PROFILE_ICON_PATHS[key as ProfileIconKey] ?? PROFILE_ICON_PATHS['user'];
+  readonly avatarUrl = profileAvatarUrl;
+  avatarLabel(key: ProfileIconKey): string {
+    return this.i18n.t(`avatars.${key}`);
   }
 
   selectProfile(profile: DfProfile): void {
