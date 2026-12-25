@@ -4,6 +4,7 @@ import { ApiMedia } from '@models';
 import { responsiveArtwork } from '@shared/pipes/wp-image';
 import { MediaUrlPipe } from '@shared/pipes/media-url.pipe';
 import { I18nService } from '@core/i18n/i18n.service';
+import { youtubeTrailerId } from '@shared/utils/trailer';
 
 @Component({
   selector: 'df-hero-banner',
@@ -49,6 +50,13 @@ import { I18nService } from '@core/i18n/i18n.service';
                 {{ i18n.t('hero.moreInfo') }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </a>
+              @if (hasTrailer()) {
+                <a [routerLink]="post | mediaUrl" [queryParams]="{ preview: 'trailer' }" [state]="{ media: post }"
+                   class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+                  {{ i18n.t('hero.trailer') }}
+                </a>
+              }
             } @else {
               <a routerLink="/movies" class="rounded-lg bg-df-accent hover:bg-df-accent-hover px-5 py-3 text-sm font-bold text-white">{{ i18n.t('nav.movies') }}</a>
             }
@@ -62,6 +70,7 @@ export class HeroBannerComponent {
   readonly i18n = inject(I18nService);
   featuredPost = input<ApiMedia | undefined>();
   private readonly failedSources = signal<ReadonlySet<string>>(new Set());
+  readonly hasTrailer = computed(() => !!youtubeTrailerId(this.featuredPost()?.trailer));
   readonly artwork = computed(() => responsiveArtwork(this.featuredPost(), this.failedSources()));
 
   onArtworkError(source: string): void {
