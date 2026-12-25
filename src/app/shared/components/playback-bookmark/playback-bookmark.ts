@@ -20,9 +20,9 @@ import { PlaybackPositionService, PlaybackTarget, formatPlaybackTime, parsePlayb
           <input #time type="text" inputmode="text" placeholder="00:00:00" autocomplete="off"
             [attr.aria-label]="i18n.t('details.playbackPosition')" [value]="saved() ? format(saved()!.seconds) : ''"
             class="min-w-0 w-28 rounded-lg border border-white/15 bg-df-background px-3 py-2 text-white"
-            (input)="notice.set('')" (keydown.enter)="save(time.value)" />
+            (input)="notice.set(null)" (keydown.enter)="save(time.value)" />
           <button type="button" (click)="save(time.value)" class="bg-df-accent hover:bg-df-accent-hover px-4 py-2 rounded-lg font-semibold text-white cursor-pointer">{{ i18n.t('details.saveTime') }}</button>
-          @if (notice()) { <span role="status" class="text-xs text-df-muted">{{ i18n.t(notice()!) }}</span> }
+          @if (notice(); as message) { <span role="status" class="text-xs text-df-muted">{{ i18n.t(message) }}</span> }
         </div>
       </details>
     }
@@ -33,7 +33,7 @@ export class PlaybackBookmarkComponent {
   readonly i18n = inject(I18nService);
   private readonly positions = inject(PlaybackPositionService);
   readonly saved = computed(() => this.positions.get(this.target()));
-  readonly notice = signal<'details.invalidTime' | 'details.timeSaved' | 'details.timeNotPersisted' | ''>('');
+  readonly notice = signal<'details.invalidTime' | 'details.timeSaved' | 'details.timeNotPersisted' | null>(null);
   readonly format = formatPlaybackTime;
   save(value: string): void {
     const item = this.target();
