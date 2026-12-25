@@ -45,6 +45,7 @@ export const es = {
   'search.emptyHint': 'Escribe en la barra superior para descubrir contenido espectacular.',
 
   // ── Hero / portada ───────────────────────────────────────────
+  'search.close': 'Cerrar búsqueda',
   'hero.carousel': 'Títulos destacados',
   'hero.slide': 'Destacado {{index}}: {{title}}',
   'hero.pause': 'Pausar carrusel',
@@ -339,6 +340,7 @@ export const en: Record<TranslationKey, string> = {
   'search.tryKeywords': 'Try searching with other keywords or the title of the movie.',
   'search.emptyHint': 'Type in the top bar to discover amazing content.',
 
+  'search.close': 'Close search',
   'hero.carousel': 'Featured titles',
   'hero.slide': 'Featured {{index}}: {{title}}',
   'hero.pause': 'Pause carousel',

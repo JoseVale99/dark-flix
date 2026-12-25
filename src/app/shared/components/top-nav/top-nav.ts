@@ -52,7 +52,7 @@ import { ApiMedia } from '@models';
           <df-theme-switcher class="shrink-0" />
 
           <!-- Lupa Trigger (Botón de Búsqueda Fijo) -->
-          <button type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-8 sm:size-10 hover:bg-df-ink/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
+          <button #searchTrigger type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-8 sm:size-10 hover:bg-df-ink/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
                     fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
                     class="w-6 h-6 md:w-7 md:h-7 text-df-ink cursor-pointer hover:text-df-accent-text transition-colors drop-shadow-md hover:scale-110">
@@ -96,8 +96,8 @@ import { ApiMedia } from '@models';
 
         <!-- Controles Superiores del Modal -->
         <div class="flex justify-between items-center mb-6">
-           <h2 class="text-df-accent-text font-black tracking-widest text-lg md:text-xl uppercase -sm">{{ i18n.t('nav.globalSearch') }}</h2>
-           <button (click)="forceHideSearch()" class="bg-df-ink/5 hover:bg-df-accent hover:text-white transition-colors rounded-full p-2 md:p-3 border border-df-ink/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
+           <h2 class="text-df-accent-text font-semibold tracking-tight text-xl md:text-2xl">{{ i18n.t('nav.globalSearch') }}</h2>
+           <button type="button" [attr.aria-label]="i18n.t('search.close')" (click)="closeSearchAndFocus()" class="bg-df-ink/5 hover:bg-df-accent hover:text-white transition-colors rounded-full p-2 md:p-3 border border-df-ink/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
              </svg>
@@ -112,7 +112,7 @@ import { ApiMedia } from '@models';
                  (ngModelChange)="onSearchInput($event)"
                  (keydown.enter)="handleEnterSearch()"
                  [placeholder]="i18n.t('search.placeholder')"
-                 class="w-full bg-transparent border-b-2 border-df-ink/20 focus:border-df-accent text-df-ink text-3xl md:text-5xl outline-none py-4 md:py-6 font-black placeholder-df-subtle transition-colors drop-shadow-lg">
+                 class="w-full bg-transparent border-b-2 border-df-ink/20 focus:border-df-accent text-df-ink text-lg sm:text-2xl md:text-4xl outline-none py-4 md:py-6 font-semibold placeholder-df-subtle transition-colors">
 
           @if (isSearching()) {
             <div class="absolute right-4 bottom-6 animate-spin rounded-full h-8 w-8 border-t-4 border-df-accent border-r-transparent"></div>
@@ -207,6 +207,7 @@ export class TopNavComponent {
   private searchPage = signal(1);
 
   @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('searchTrigger') private searchTrigger?: ElementRef<HTMLButtonElement>;
 
   public readonly searchHistoryService = inject(SearchHistoryService);
   public readonly profileService = inject(ProfileService);
@@ -224,6 +225,7 @@ export class TopNavComponent {
 
   @HostListener('document:keydown.escape')
   closeProfileOnEscape(): void {
+    if (this.isSearchActive()) { this.closeSearchAndFocus(); return; }
     if (!this.profileMenuOpen()) return;
     this.profileMenuOpen.set(false);
     this.profileMenuTrigger?.nativeElement.focus();
@@ -331,6 +333,11 @@ export class TopNavComponent {
 
     this.forceHideSearch();
     this.router.navigate(['/search'], { queryParams: { q } });
+  }
+
+  closeSearchAndFocus(): void {
+    this.forceHideSearch();
+    this.searchTrigger?.nativeElement.focus();
   }
 
   forceHideSearch() {
