@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, inject, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiMedia } from '@models';
-import { WpImagePipe } from '@shared/pipes/wp-image';
+import { responsiveArtwork } from '@shared/pipes/wp-image';
 import { MediaUrlPipe } from '@shared/pipes/media-url.pipe';
 import { I18nService } from '@core/i18n/i18n.service';
 
@@ -20,8 +20,8 @@ import { I18nService } from '@core/i18n/i18n.service';
       }
       <div class="absolute inset-0 -z-10 bg-linear-to-t from-df-background via-df-background/60 to-df-background/10 md:bg-linear-to-r md:from-df-background md:via-df-background/55 md:to-transparent pointer-events-none"></div>
       <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-df-background to-transparent pointer-events-none"></div>
-      <div class="relative w-full max-w-[1920px] mx-auto px-[clamp(1.25rem,5vw,5rem)] pt-28 pb-12 md:py-20">
-        <div class="max-w-2xl">
+      <div class="relative df-shell pt-28 pb-12 md:py-20">
+        <div class="max-w-2xl motion-safe:animate-df-enter">
           <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-df-background/70 px-3 py-1 text-xs font-semibold text-white/90">
             <span class="size-2 bg-df-accent rounded-full"></span>{{ i18n.t('hero.topHit') }}
           </span>
@@ -61,28 +61,8 @@ import { I18nService } from '@core/i18n/i18n.service';
 export class HeroBannerComponent {
   readonly i18n = inject(I18nService);
   featuredPost = input<ApiMedia | undefined>();
-  private readonly wpImage = new WpImagePipe();
-  // Gallery paths are supplied by the existing API and already used in the detail view.
-  // Request just one correctly sized image; no extra metadata request is needed.
   private readonly failedSources = signal<ReadonlySet<string>>(new Set());
-  readonly galleryPath = computed(() => this.featuredPost()?.gallery?.split(/\r?\n/)
-    .map(path => path.trim())
-    .find(path => /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(path)) ?? '');
-
-  readonly artwork = computed(() => {
-    const post = this.featuredPost();
-    const path = this.galleryPath();
-    const large = path ? 'https://image.tmdb.org/t/p/w1280' + path : '';
-    const failed = this.failedSources();
-    if (large && !failed.has(large)) {
-      return {
-        src: large,
-        srcset: 'https://image.tmdb.org/t/p/w780' + path + ' 780w, ' + large + ' 1280w',
-      };
-    }
-    const fallback = this.wpImage.transform(post, 'backdrop');
-    return fallback && !failed.has(fallback) ? { src: fallback, srcset: null } : null;
-  });
+  readonly artwork = computed(() => responsiveArtwork(this.featuredPost(), this.failedSources()));
 
   onArtworkError(source: string): void {
     this.failedSources.update(previous => new Set([...previous, source]));
