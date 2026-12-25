@@ -9,35 +9,35 @@ import { I18nService } from '@core/i18n/i18n.service';
   template: `
     <!-- Menú Desplegable (Bottom Sheet) para Categorías -->
     @if (isCategoriesOpen()) {
-      <div class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden" (click)="toggleCategories()"></div>
-      <div class="fixed bottom-24 left-4 right-4 z-50 bg-df-surface/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_10px_50px_rgba(0,0,0,0.9)] p-2 flex flex-col animate-fade-in origin-bottom md:hidden">
-        <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto my-3 pointer-events-none"></div>
-        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest px-4 mb-2 text-center">{{ i18n.t('nav.collections') }}</h3>
+      <div class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" (click)="toggleCategories()"></div>
+      <div class="fixed bottom-24 left-4 right-4 z-50 bg-df-surface/95 backdrop-blur-xl border border-df-ink/10 rounded-2xl shadow-xl p-2 flex flex-col animate-fade-in origin-bottom lg:hidden">
+        <div class="w-12 h-1.5 bg-df-ink/20 rounded-full mx-auto my-3 pointer-events-none"></div>
+        <h3 class="text-[10px] font-black text-df-subtle uppercase tracking-widest px-4 mb-2 text-center">{{ i18n.t('nav.collections') }}</h3>
         
-        <a routerLink="/series" routerLinkActive="bg-white/10 text-df-accent" (click)="toggleCategories()" class="text-white font-bold text-base md:text-lg p-4 hover:bg-white/10 rounded-xl transition-colors flex items-center gap-4">
-          <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-white/30 transition-colors">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-300"><rect x="2" y="7" width="20" height="15" rx="2" ry="2" /><polyline points="17 2 12 7 7 2" /></svg>
+        <a routerLink="/series" routerLinkActive="bg-df-ink/10 text-df-accent" (click)="toggleCategories()" class="text-df-ink font-bold text-base md:text-lg p-4 hover:bg-df-ink/10 rounded-xl transition-colors flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-df-ink/5 border border-df-ink/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-df-ink/30 transition-colors">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-df-ink/85"><rect x="2" y="7" width="20" height="15" rx="2" ry="2" /><polyline points="17 2 12 7 7 2" /></svg>
           </div>
           {{ i18n.t('nav.series') }}
         </a>
-        <a routerLink="/movies" routerLinkActive="bg-white/10 text-df-accent" (click)="toggleCategories()" class="text-white font-bold text-base md:text-lg p-4 hover:bg-white/10 rounded-xl transition-colors flex items-center gap-4">
-           <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-white/30 transition-colors">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-300"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" /><line x1="7" y1="2" x2="7" y2="22" /><line x1="17" y1="2" x2="17" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="7" x2="7" y2="7" /><line x1="2" y1="17" x2="7" y2="17" /><line x1="17" y1="17" x2="22" y2="17" /><line x1="17" y1="7" x2="22" y2="7" /></svg>
+        <a routerLink="/movies" routerLinkActive="bg-df-ink/10 text-df-accent" (click)="toggleCategories()" class="text-df-ink font-bold text-base md:text-lg p-4 hover:bg-df-ink/10 rounded-xl transition-colors flex items-center gap-4">
+           <div class="w-10 h-10 rounded-xl bg-df-ink/5 border border-df-ink/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-df-ink/30 transition-colors">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-df-ink/85"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" /><line x1="7" y1="2" x2="7" y2="22" /><line x1="17" y1="2" x2="17" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="7" x2="7" y2="7" /><line x1="2" y1="17" x2="7" y2="17" /><line x1="17" y1="17" x2="22" y2="17" /><line x1="17" y1="7" x2="22" y2="7" /></svg>
           </div>
           {{ i18n.t('nav.movies') }}
         </a>
-        <a routerLink="/animes" routerLinkActive="bg-white/10 text-df-accent" (click)="toggleCategories()" class="text-white font-bold text-base md:text-lg p-4 hover:bg-white/10 rounded-xl transition-colors flex items-center gap-4">
-           <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-white/30 transition-colors">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-300"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        <a routerLink="/animes" routerLinkActive="bg-df-ink/10 text-df-accent" (click)="toggleCategories()" class="text-df-ink font-bold text-base md:text-lg p-4 hover:bg-df-ink/10 rounded-xl transition-colors flex items-center gap-4">
+           <div class="w-10 h-10 rounded-xl bg-df-ink/5 border border-df-ink/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-df-ink/30 transition-colors">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-df-ink/85"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
           </div>
           {{ i18n.t('nav.animes') }}
         </a>
       </div>
     }
 
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-df-background/98 border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.8)] pt-3 pb-6 px-2 md:hidden">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-df-background/98 border-t border-df-ink/5 shadow-lg pt-3 pb-6 px-2 lg:hidden">
       <!-- MÁXIMO 4 ÍTEMS, limpios y espaciados -->
-      <ul class="flex justify-between items-center text-[10px] font-bold text-gray-500 w-full">
+      <ul class="flex justify-between items-center text-[10px] font-bold text-df-subtle w-full">
         
         <!-- Tab 1: Inicio -->
         <li class="flex-1">
@@ -61,7 +61,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                   [class.text-df-accent]="isCategoriesOpen()"
                   [class.scale-110]="isCategoriesOpen()"
                   [class.drop-shadow-df-glow-sm]="isCategoriesOpen()"
-                  class="flex flex-col items-center gap-1 transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] hover:text-white cursor-pointer w-full">
+                  class="flex flex-col items-center gap-1 transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] hover:text-df-ink cursor-pointer w-full">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 mb-0.5"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
             <span class="text-[10px]">{{ i18n.t('nav.catalog') }}</span>
           </button>

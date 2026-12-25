@@ -7,8 +7,8 @@ import { PlaybackPositionService, PlaybackTarget, formatPlaybackTime, parsePlayb
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (target(); as item) {
-      <details class="group rounded-xl border border-white/10 bg-df-surface p-3 text-sm">
-        <summary class="flex items-center justify-between gap-3 cursor-pointer font-semibold text-white list-none">
+      <details class="group rounded-xl border border-df-ink/10 bg-df-surface p-3 text-sm">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer font-semibold text-df-ink list-none">
           <span class="flex items-center gap-2">
             <svg aria-hidden="true" class="size-4 text-df-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             {{ i18n.t('details.playbackPosition') }}
@@ -19,7 +19,7 @@ import { PlaybackPositionService, PlaybackTarget, formatPlaybackTime, parsePlayb
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <input #time type="text" inputmode="text" placeholder="00:00:00" autocomplete="off"
             [attr.aria-label]="i18n.t('details.playbackPosition')" [value]="saved() ? format(saved()!.seconds) : ''"
-            class="min-w-0 w-28 rounded-lg border border-white/15 bg-df-background px-3 py-2 text-white"
+            class="min-w-0 w-28 rounded-lg border border-df-ink/15 bg-df-background px-3 py-2 text-df-ink"
             (input)="notice.set(null)" (keydown.enter)="save(time.value)" />
           <button type="button" (click)="save(time.value)" class="bg-df-accent hover:bg-df-accent-hover px-4 py-2 rounded-lg font-semibold text-white cursor-pointer">{{ i18n.t('details.saveTime') }}</button>
           @if (notice(); as message) { <span role="status" class="text-xs text-df-muted">{{ i18n.t(message) }}</span> }

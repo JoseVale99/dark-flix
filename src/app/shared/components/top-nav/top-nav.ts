@@ -10,6 +10,7 @@ import { ProfileService } from '@services/profile';
 import { PROFILE_ICON_PATHS, ProfileIconKey } from '@core/models/profile-icons';
 import { I18nService } from '@core/i18n/i18n.service';
 import { MediaNavigationService } from '@services/media-navigation';
+import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 import { MediaCardComponent } from '@shared/components/media-card/media-card';
 import { ApiMedia } from '@models';
@@ -17,43 +18,44 @@ import { ApiMedia } from '@models';
 @Component({
   selector: 'df-top-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, MediaCardComponent],
+  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, MediaCardComponent],
   template: `
-    <nav class="fixed top-0 left-0 right-0 z-100 transition-all duration-300"
+    <nav class="fixed top-0 left-0 right-0 z-100 transition-all duration-300 df-nav-shadow"
          [class.bg-df-surface]="isScrolled() || isSearchActive()"
          [class.shadow-lg]="isScrolled() || isSearchActive()"
          [class.py-4]="!isScrolled() && !isSearchActive()"
          [class.py-2]="isScrolled() || isSearchActive()"
          [class.bg-linear-to-b]="!isScrolled() && !isSearchActive()"
-         [class.from-black]="!isScrolled() && !isSearchActive()"
+         [class.from-df-background]="!isScrolled() && !isSearchActive()"
          [class.to-transparent]="!isScrolled() && !isSearchActive()">
 
       <div class="df-shell flex items-center justify-between">
 
         <!-- Logo -->
         <a routerLink="/" class="flex flex-col select-none cursor-pointer group">
-          <img src="/images/logo/dark-flix.svg" alt="DarkFlix" class="h-8 md:h-10 object-contain transition-opacity group-hover:opacity-85">
+          <img src="/images/logo/dark-flix.svg" alt="DarkFlix" class="df-logo-dark h-auto w-25 sm:w-32 lg:w-40 object-contain transition-opacity group-hover:opacity-85"><img src="/images/logo/dark-flix-light.svg" alt="DarkFlix" class="df-logo-light h-auto w-25 sm:w-32 lg:w-40 object-contain transition-opacity group-hover:opacity-85">
         </a>
 
         <!-- Desktop Global Navigation -->
-        <div class="hidden md:flex items-center gap-4 xl:gap-7 ml-6 flex-1 text-sm font-medium text-gray-400">
-           <a routerLink="/" routerLinkActive="font-bold text-white drop-shadow-md" [routerLinkActiveOptions]="{exact: true}" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.home') }}</a>
-          <a routerLink="/series" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.series') }}</a>
-          <a routerLink="/movies" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.movies') }}</a>
-          <a routerLink="/animes" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.animes') }}</a>
-          <a routerLink="/mi-lista" routerLinkActive="font-bold text-white drop-shadow-md" class="hover:text-white transition-all cursor-pointer">{{ i18n.t('nav.myList') }}</a>
+        <div class="hidden lg:flex items-center gap-3 xl:gap-7 ml-4 flex-1 text-sm font-medium text-df-subtle">
+           <a routerLink="/" routerLinkActive="font-bold text-df-ink drop-shadow-md" [routerLinkActiveOptions]="{exact: true}" class="hover:text-df-ink transition-all cursor-pointer">{{ i18n.t('nav.home') }}</a>
+          <a routerLink="/series" routerLinkActive="font-bold text-df-ink drop-shadow-md" class="hover:text-df-ink transition-all cursor-pointer">{{ i18n.t('nav.series') }}</a>
+          <a routerLink="/movies" routerLinkActive="font-bold text-df-ink drop-shadow-md" class="hover:text-df-ink transition-all cursor-pointer">{{ i18n.t('nav.movies') }}</a>
+          <a routerLink="/animes" routerLinkActive="font-bold text-df-ink drop-shadow-md" class="hover:text-df-ink transition-all cursor-pointer">{{ i18n.t('nav.animes') }}</a>
+          <a routerLink="/mi-lista" routerLinkActive="font-bold text-df-ink drop-shadow-md" class="hover:text-df-ink transition-all cursor-pointer">{{ i18n.t('nav.myList') }}</a>
         </div>
 
         <!-- Right Side: Search & Profile -->
-        <div class="flex items-center gap-4 md:gap-6 ml-auto relative">
+        <div class="flex items-center gap-1.5 sm:gap-3 lg:gap-4 ml-auto relative">
 
           <df-language-switcher class="shrink-0" />
+          <df-theme-switcher class="shrink-0" />
 
           <!-- Lupa Trigger (Botón de Búsqueda Fijo) -->
-          <button type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-10 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
+          <button type="button" (click)="toggleSearch()" [attr.aria-label]="i18n.t('nav.search')" class="flex items-center justify-center rounded-lg size-8 sm:size-10 hover:bg-df-ink/10 focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
                     fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
-                    class="w-6 h-6 md:w-7 md:h-7 text-white cursor-pointer hover:text-df-accent transition-colors drop-shadow-md hover:scale-110">
+                    class="w-6 h-6 md:w-7 md:h-7 text-df-ink cursor-pointer hover:text-df-accent transition-colors drop-shadow-md hover:scale-110">
                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                </svg>
           </button>
@@ -61,8 +63,8 @@ import { ApiMedia } from '@models';
           <!-- Avatar del Perfil Activo -->
           @if (profileService.activeProfile(); as profile) {
             <div class="relative">
-              <button (click)="profileMenuOpen.update(v => !v)"
-                      class="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer border-2 border-transparent hover:border-white transition-all"
+              <button type="button" [attr.aria-label]="i18n.t('nav.activeProfile')" [attr.aria-expanded]="profileMenuOpen()" (click)="profileMenuOpen.update(v => !v)"
+                      class="size-8 sm:size-9 rounded-lg flex items-center justify-center cursor-pointer border-2 border-transparent hover:border-df-ink transition-all"
                       [style.background-color]="profile.color + '33'">
                 <svg viewBox="0 0 256 256" class="w-5 h-5" [style.fill]="profile.color">
                   <path [attr.d]="getProfileIconPath(profile.avatar)" />
@@ -70,12 +72,12 @@ import { ApiMedia } from '@models';
               </button>
 
               @if (profileMenuOpen()) {
-                <div class="absolute right-0 top-12 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl w-48 py-2 z-50 animate-fade-in">
-                  <div class="px-4 py-2 border-b border-white/10 mb-1">
-                    <p class="text-white font-bold text-sm">{{ profile.name }}</p>
-                    <p class="text-gray-500 text-xs">{{ i18n.t('nav.activeProfile') }}</p>
+                <div class="absolute right-0 top-12 bg-df-surface border border-df-ink/10 rounded-xl shadow-2xl w-48 py-2 z-50 animate-fade-in">
+                  <div class="px-4 py-2 border-b border-df-ink/10 mb-1">
+                    <p class="text-df-ink font-bold text-sm">{{ profile.name }}</p>
+                    <p class="text-df-subtle text-xs">{{ i18n.t('nav.activeProfile') }}</p>
                   </div>
-                  <button (click)="changeProfile()" class="w-full flex items-center gap-3 px-4 py-2.5 text-gray-300 hover:text-white hover:bg-white/5 text-sm transition-colors cursor-pointer">
+                  <button (click)="changeProfile()" class="w-full flex items-center gap-3 px-4 py-2.5 text-df-ink/85 hover:text-df-ink hover:bg-df-ink/5 text-sm transition-colors cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -92,12 +94,12 @@ import { ApiMedia } from '@models';
 
     <!-- FULL SCREEN BLUR SEARCH OVERLAY -->
     @if (isSearchActive()) {
-      <div class="fixed inset-0 z-100 bg-black/80 backdrop-blur-3xl flex flex-col pt-12 md:pt-20 px-4 md:px-24 text-white animate-fade-in overflow-hidden">
+      <div class="fixed inset-0 z-100 bg-df-background/95 backdrop-blur-3xl flex flex-col pt-12 md:pt-20 px-4 md:px-24 text-df-ink animate-fade-in overflow-hidden">
 
         <!-- Controles Superiores del Modal -->
         <div class="flex justify-between items-center mb-6">
            <h2 class="text-df-accent font-black tracking-widest text-lg md:text-xl uppercase -sm">{{ i18n.t('nav.globalSearch') }}</h2>
-           <button (click)="forceHideSearch()" class="bg-white/5 hover:bg-df-accent transition-colors rounded-full p-2 md:p-3 border border-white/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
+           <button (click)="forceHideSearch()" class="bg-df-ink/5 hover:bg-df-accent transition-colors rounded-full p-2 md:p-3 border border-df-ink/10 hover:scale-110 hover:border-df-accent cursor-pointer shadow-xl">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
              </svg>
@@ -112,7 +114,7 @@ import { ApiMedia } from '@models';
                  (ngModelChange)="onSearchInput($event)"
                  (keydown.enter)="handleEnterSearch()"
                  [placeholder]="i18n.t('search.placeholder')"
-                 class="w-full bg-transparent border-b-2 border-white/20 focus:border-df-accent text-white text-3xl md:text-5xl outline-none py-4 md:py-6 font-black placeholder-white/30 transition-colors drop-shadow-lg">
+                 class="w-full bg-transparent border-b-2 border-df-ink/20 focus:border-df-accent text-df-ink text-3xl md:text-5xl outline-none py-4 md:py-6 font-black placeholder-df-subtle transition-colors drop-shadow-lg">
 
           @if (isSearching()) {
             <div class="absolute right-4 bottom-6 animate-spin rounded-full h-8 w-8 border-t-4 border-df-accent border-r-transparent"></div>
@@ -123,19 +125,19 @@ import { ApiMedia } from '@models';
           @if (!searchQuery() && searchHistoryService.history().length > 0) {
             <div class="w-full max-w-5xl mx-auto mt-6">
               <div class="flex items-center justify-between mb-3">
-                <span class="text-gray-400 text-xs font-bold uppercase tracking-widest">{{ i18n.t('search.recent') }}</span>
-                <button (click)="searchHistoryService.clear()" class="text-gray-500 hover:text-white text-xs transition-colors cursor-pointer">{{ i18n.t('search.clear') }}</button>
+                <span class="text-df-subtle text-xs font-bold uppercase tracking-widest">{{ i18n.t('search.recent') }}</span>
+                <button (click)="searchHistoryService.clear()" class="text-df-subtle hover:text-df-ink text-xs transition-colors cursor-pointer">{{ i18n.t('search.clear') }}</button>
               </div>
               <div class="flex flex-wrap gap-2">
                 @for (q of searchHistoryService.history(); track q) {
                   <button (click)="onSearchInput(q)"
-                          class="flex items-center gap-2 bg-white/5 hover:bg-white/15 border border-white/10 text-gray-300 text-sm font-medium px-4 py-2 rounded-full transition-all cursor-pointer group">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          class="flex items-center gap-2 bg-df-ink/5 hover:bg-df-ink/15 border border-df-ink/10 text-df-ink/85 text-sm font-medium px-4 py-2 rounded-full transition-all cursor-pointer group">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-df-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     {{ q }}
                     <span (click)="$event.stopPropagation(); searchHistoryService.remove(q)"
-                          class="ml-1 text-gray-600 group-hover:text-gray-300 transition-colors">✕</span>
+                          class="ml-1 text-df-subtle group-hover:text-df-ink/85 transition-colors">✕</span>
                   </button>
                 }
               </div>
@@ -145,12 +147,12 @@ import { ApiMedia } from '@models';
           <!-- Resultados en Modal -->
         <div class="flex-1 mt-8 w-full max-w-7xl mx-auto overflow-y-auto overscroll-contain hide-scrollbar pb-32">
           @if (searchQuery() && !isSearching() && searchResults().length === 0) {
-            <div class="flex flex-col items-center justify-center mt-20 text-white/50">
+            <div class="flex flex-col items-center justify-center mt-20 text-df-ink/50">
                <p class="text-xl md:text-3xl font-bold">{{ i18n.t('search.noResultsFor', { query: searchQuery() }) }}</p>
                <p class="mt-2 text-sm md:text-base font-medium">{{ i18n.t('search.tryOtherWords') }}</p>
             </div>
           } @else if (searchResults().length > 0) {
-            <div class="flex items-center gap-2 mb-6 text-gray-400 font-medium px-2">
+            <div class="flex items-center gap-2 mb-6 text-df-subtle font-medium px-2">
                <div class="w-6 h-1 bg-df-accent rounded-full"></div>
                <span class="tracking-widest uppercase text-xs mx-auto md:text-sm">{{ i18n.t('search.exploring', { total: searchTotal() }) }}</span>
             </div>
@@ -166,12 +168,12 @@ import { ApiMedia } from '@models';
               <div class="flex justify-center mt-8 px-2">
                 <button (click)="loadMore()"
                         [disabled]="isSearching()"
-                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/5 hover:bg-df-accent
-                               border border-white/10 hover:border-df-accent text-white text-xs md:text-sm font-bold
+                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-df-ink/5 hover:bg-df-accent
+                               border border-df-ink/10 hover:border-df-accent text-df-ink text-xs md:text-sm font-bold
                                uppercase tracking-wider shadow-lg transition-all cursor-pointer
                                disabled:opacity-60 disabled:cursor-wait active:scale-[0.98]">
                   @if (isSearching()) {
-                    <span class="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></span>
+                    <span class="animate-spin rounded-full h-4 w-4 border-2 border-df-ink/30 border-t-white"></span>
                     {{ i18n.t('search.loadingMore') }}
                   } @else {
                     {{ i18n.t('search.loadMore') }}

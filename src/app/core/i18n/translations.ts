@@ -101,6 +101,13 @@ export const es = {
   'filter.noResults': 'No hay resultados',
 
   // ── Perfiles ─────────────────────────────────────────────────
+  'theme.light': 'Cambiar a modo claro',
+  'theme.dark': 'Cambiar a modo oscuro',
+  'profiles.yours': 'Tus perfiles',
+  'profiles.manageHint': 'Cada perfil conserva su propia lista y progreso.',
+  'profiles.deleteConfirm': '¿Eliminar el perfil {{name}}? Se eliminarán sus favoritos e historial.',
+  'profiles.iconLabel': 'Avatar {{icon}}',
+  'profiles.colorLabel': 'Color {{color}}',
   'profiles.who': '¿Quién está viendo?',
   'profiles.select': 'Selecciona tu perfil para continuar',
   'profiles.add': 'Añadir perfil',
@@ -362,6 +369,13 @@ export const en: Record<TranslationKey, string> = {
   'filter.searchPlaceholder': 'Search...',
   'filter.noResults': 'No results',
 
+  'theme.light': 'Switch to light mode',
+  'theme.dark': 'Switch to dark mode',
+  'profiles.yours': 'Your profiles',
+  'profiles.manageHint': 'Each profile keeps its own list and watch progress.',
+  'profiles.deleteConfirm': 'Delete the {{name}} profile? Its favorites and history will be removed.',
+  'profiles.iconLabel': 'Avatar {{icon}}',
+  'profiles.colorLabel': 'Color {{color}}',
   'profiles.who': "Who's watching?",
   'profiles.select': 'Select your profile to continue',
   'profiles.add': 'Add profile',

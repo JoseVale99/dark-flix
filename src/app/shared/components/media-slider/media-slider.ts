@@ -10,9 +10,9 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
   template: `
     <div class="w-full relative group" (mouseenter)="checkScroll()">
       <div class="flex items-center justify-between gap-3 px-(--df-gutter) mb-1">
-        <h2 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-white">{{ title() }}</h2>
+        <h2 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-df-ink">{{ title() }}</h2>
         @if (catalogLink(); as link) {
-          <a [routerLink]="link" class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-2 text-xs sm:text-sm font-semibold text-df-muted hover:text-white focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
+          <a [routerLink]="link" class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-2 text-xs sm:text-sm font-semibold text-df-muted hover:text-df-ink focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
             {{ i18n.t('slider.exploreAll') }}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-df-accent" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </a>
@@ -26,7 +26,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
           type="button" [attr.aria-label]="i18n.t('slider.previous')" (click)="scrollLeft()"
           [class.hidden]="!canScrollLeft()"
           [class.md:flex]="canScrollLeft()"
-          class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 bg-df-surface/90 hover:bg-df-overlay border border-gray-500/40 rounded-full items-center justify-center z-70 text-white opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 hover:scale-110 cursor-pointer shadow-lg backdrop-blur-sm hidden pointer-events-none md:pointer-events-auto">
+          class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 bg-df-surface/90 hover:bg-df-overlay border border-gray-500/40 rounded-full items-center justify-center z-70 text-df-ink opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 hover:scale-110 cursor-pointer shadow-lg backdrop-blur-sm hidden pointer-events-none md:pointer-events-auto">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
         </button>
 
@@ -35,7 +35,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
           type="button" [attr.aria-label]="i18n.t('slider.next')" (click)="scrollRight()"
           [class.hidden]="!canScrollRight()"
           [class.md:flex]="canScrollRight()"
-          class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 bg-df-surface/90 hover:bg-df-overlay border border-gray-500/40 rounded-full items-center justify-center z-70 text-white opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 hover:scale-110 cursor-pointer shadow-lg backdrop-blur-sm hidden pointer-events-none md:pointer-events-auto">
+          class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 bg-df-surface/90 hover:bg-df-overlay border border-gray-500/40 rounded-full items-center justify-center z-70 text-df-ink opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 hover:scale-110 cursor-pointer shadow-lg backdrop-blur-sm hidden pointer-events-none md:pointer-events-auto">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
         </button>
 
@@ -59,7 +59,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
                       <df-media-card [media]="media" (selected)="mediaSelected.emit($event)" />
                   </div>
               } @empty {
-                  <p class="text-gray-500">{{ i18n.t('slider.empty') }}</p>
+                  <p class="text-df-subtle">{{ i18n.t('slider.empty') }}</p>
               }
           }
         </div>

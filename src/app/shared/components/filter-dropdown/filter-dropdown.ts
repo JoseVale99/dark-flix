@@ -12,11 +12,11 @@ import { I18nService } from '@core/i18n/i18n.service';
       <!-- Dropdown Toggle Button -->
       <button type="button"
               (click)="toggle()"
-              class="w-full flex items-center justify-between bg-df-elevated border border-white/10 text-gray-300 font-medium text-sm rounded-lg px-3 py-2.5 hover:bg-white/5 hover:text-white transition-colors focus:outline-none focus:ring-1 focus:ring-white/20">
+              class="w-full flex items-center justify-between bg-df-elevated border border-df-ink/10 text-df-ink/85 font-medium text-sm rounded-lg px-3 py-2.5 hover:bg-df-ink/5 hover:text-df-ink transition-colors focus:outline-none focus:ring-1 focus:ring-df-ink/20">
         <span>
           {{ title() }}
           @if (selected().length > 0) {
-             <span class="text-xs ml-1 opacity-70 bg-white/20 px-1.5 py-0.5 rounded-full">{{selected().length}}</span>
+             <span class="text-xs ml-1 opacity-70 bg-df-ink/20 px-1.5 py-0.5 rounded-full">{{selected().length}}</span>
           }
         </span>
         <svg xmlns="http://www.w3.org/2000/svg" [class.rotate-180]="isOpen()" class="h-4 w-4 ml-2 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -26,18 +26,18 @@ import { I18nService } from '@core/i18n/i18n.service';
 
       <!-- Dropdown Menu -->
       @if (isOpen()) {
-        <div class="absolute z-50 left-0 right-0 sm:right-auto lg:left-auto lg:right-0 top-full mt-2 w-auto sm:w-64 bg-df-elevated border border-white/10 rounded-lg shadow-2xl overflow-hidden motion-safe:animate-df-enter">
+        <div class="absolute z-50 left-0 right-0 sm:right-auto lg:left-auto lg:right-0 top-full mt-2 w-auto sm:w-64 bg-df-elevated border border-df-ink/10 rounded-lg shadow-2xl overflow-hidden motion-safe:animate-df-enter">
 
           <!-- Search Box -->
-          <div class="p-3 border-b border-white/5">
+          <div class="p-3 border-b border-df-ink/5">
             <div class="relative">
               <input type="text"
                      [(ngModel)]="searchQuery"
                      [placeholder]="searchPlaceholder() ?? i18n.t('filter.searchPlaceholder')"
-                     class="w-full bg-df-background border border-white/10 text-white text-sm rounded px-3 py-2 pr-8 focus:outline-none focus:border-white/30 placeholder-gray-500"
+                     class="w-full bg-df-background border border-df-ink/10 text-df-ink text-sm rounded px-3 py-2 pr-8 focus:outline-none focus:border-df-ink/30 placeholder-df-subtle"
                      (click)="$event.stopPropagation()">
               @if (searchQuery()) {
-                <button (click)="clearSearch($event)" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">
+                <button (click)="clearSearch($event)" class="absolute right-2 top-1/2 -translate-y-1/2 text-df-subtle hover:text-df-ink p-1">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
                   </svg>
@@ -49,28 +49,28 @@ import { I18nService } from '@core/i18n/i18n.service';
           <!-- Options List -->
           <div class="max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent p-1">
             @for (opt of filteredOptions(); track opt.id) {
-              <label class="flex items-center gap-3 px-3 py-2 hover:bg-white/5 cursor-pointer rounded transition-colors group/item">
+              <label class="flex items-center gap-3 px-3 py-2 hover:bg-df-ink/5 cursor-pointer rounded transition-colors group/item">
                 <div class="relative flex items-center">
                   <input type="checkbox"
                          [checked]="isSelected(opt.id)"
                          (change)="toggleSelection(opt.id, $event)"
                          class="peer opacity-0 absolute h-0 w-0">
-                  <div class="h-4 w-4 rounded border border-white/20 bg-transparent flex items-center justify-center peer-focus:ring-2 ring-white/30 peer-checked:bg-white peer-checked:border-white group-hover/item:border-white/50 transition-all">
+                  <div class="h-4 w-4 rounded border border-df-ink/20 bg-transparent flex items-center justify-center peer-focus:ring-2 ring-df-ink/30 peer-checked:bg-df-ink peer-checked:border-df-ink group-hover/item:border-df-ink/50 transition-all">
                     @if (isSelected(opt.id)) {
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-black" viewBox="0 0 20 20" fill="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-df-inverse" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                       </svg>
                     }
                   </div>
                 </div>
-                <span class="text-sm text-gray-300 group-hover/item:text-white" [class.text-white]="isSelected(opt.id)">
+                <span class="text-sm text-df-ink/85 group-hover/item:text-df-ink" [class.text-df-ink]="isSelected(opt.id)">
                   {{ optionLabel(opt) }}
                 </span>
               </label>
             }
 
             @if (filteredOptions().length === 0) {
-              <div class="px-3 py-4 text-center text-sm text-gray-500">
+              <div class="px-3 py-4 text-center text-sm text-df-subtle">
                 {{ i18n.t('filter.noResults') }}
               </div>
             }

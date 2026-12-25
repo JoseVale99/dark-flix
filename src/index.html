@@ -7,6 +7,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="DarkFlix — La mejor plataforma de streaming. Películas, series y animes en un solo lugar.">
   <meta name="theme-color" content="#100f12">
+  <script>
+    // Resolve the saved preference before styles or the application paint.
+    (function () {
+      var theme = 'dark';
+      try { if (localStorage.getItem('df.theme') === 'light') theme = 'light'; } catch (_) {}
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.documentElement.style.backgroundColor = theme === 'light' ? '#f5f2f3' : '#100f12';
+      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f2f3' : '#100f12';
+    })();
+  </script>
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/images/logo/dark-flix-icon.svg">

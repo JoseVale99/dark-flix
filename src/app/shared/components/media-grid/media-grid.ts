@@ -8,7 +8,7 @@ import { MediaCardComponent } from '@shared/components/media-card/media-card';
   template: `
     <div class="w-full">
       @if (title()) {
-        <h2 class="text-2xl font-bold text-white mb-6">{{ title() }}</h2>
+        <h2 class="text-2xl font-bold text-df-ink mb-6">{{ title() }}</h2>
       }
       
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 md:gap-4 motion-safe:animate-df-enter">

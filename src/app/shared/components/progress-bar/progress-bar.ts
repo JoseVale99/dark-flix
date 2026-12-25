@@ -22,7 +22,7 @@ import { I18nService } from '@core/i18n/i18n.service';
         ></div>
         <!-- Brillo en el extremo derecho -->
         <div
-          class="absolute top-0 right-0 h-full w-24 bg-linear-to-l from-white/40 to-transparent transition-opacity duration-150"
+          class="absolute top-0 right-0 h-full w-24 bg-linear-to-l from-df-ink/40 to-transparent transition-opacity duration-150"
           [style.opacity]="progress() > 5 ? 1 : 0"
         ></div>
       </div>

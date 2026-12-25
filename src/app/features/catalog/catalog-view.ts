@@ -26,8 +26,8 @@ interface CatalogQuery {
   template: `
     <div class="df-shell pt-8 md:pt-12 pb-24 min-h-[70vh]">
 
-      <div class="relative z-20 flex flex-col lg:flex-row lg:items-center justify-between mb-7 md:mb-9 gap-4 border-b border-white/10 pb-5 motion-safe:animate-df-enter">
-        <h1 class="df-page-title text-white">
+      <div class="relative z-20 flex flex-col lg:flex-row lg:items-center justify-between mb-7 md:mb-9 gap-4 border-b border-df-ink/10 pb-5 motion-safe:animate-df-enter">
+        <h1 class="df-page-title text-df-ink">
           {{ pageTitle() }}
         </h1>
 
@@ -87,8 +87,8 @@ interface CatalogQuery {
                  }
                </button>
             } @else {
-               <div class="py-4 px-10 bg-df-surface border border-white/10 rounded-full ">
-                 <p class="text-gray-400 text-sm font-medium text-center">{{ i18n.t('catalog.end') }}</p>
+               <div class="py-4 px-10 bg-df-surface border border-df-ink/10 rounded-full ">
+                 <p class="text-df-subtle text-sm font-medium text-center">{{ i18n.t('catalog.end') }}</p>
                </div>
             }
           </div>

@@ -9,7 +9,7 @@ import { I18nService } from '@core/i18n/i18n.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-white/5 p-0.5"
+      class="inline-flex items-center gap-0.5 rounded-full border border-df-ink/15 bg-df-ink/5 p-0.5"
       role="group"
       [attr.aria-label]="i18n.t('lang.aria')"
     >
@@ -21,7 +21,7 @@ import { I18nService } from '@core/i18n/i18n.service';
           [class]="
             i18n.lang() === lang
               ? 'bg-df-accent text-white shadow-sm'
-              : 'text-gray-400 hover:text-white'
+              : 'text-df-subtle hover:text-df-ink'
           "
           class="px-2 py-1 rounded-full text-[10px] md:text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
         >

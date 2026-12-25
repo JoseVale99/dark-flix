@@ -10,7 +10,7 @@ import { I18nService } from '@core/i18n/i18n.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-df-background select-none"
+      class="df-cinema absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-df-background select-none"
     >
       <!-- Trama de puntos sutil -->
       <div

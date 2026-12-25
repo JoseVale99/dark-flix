@@ -23,36 +23,36 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
       <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-df-background to-transparent pointer-events-none"></div>
       <div class="relative df-shell pt-28 pb-12 md:py-20">
         <div class="max-w-2xl motion-safe:animate-df-enter">
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-df-background/70 px-3 py-1 text-xs font-semibold text-white/90">
+          <span class="inline-flex items-center gap-2 rounded-full border border-df-ink/15 bg-df-background/70 px-3 py-1 text-xs font-semibold text-df-ink/90">
             <span class="size-2 bg-df-accent rounded-full"></span>{{ i18n.t('hero.topHit') }}
           </span>
-          <h1 class="mt-4 text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.04] tracking-tight text-white text-balance"
+          <h1 class="mt-4 text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.04] tracking-tight text-df-ink text-balance"
               [innerHTML]="featuredPost()?.title || i18n.t('hero.worldExclusive')"></h1>
           @if (featuredPost(); as post) {
-            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-white/75 font-medium">
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-df-ink/75 font-medium">
               @if (post.release_date) { <span>{{ post.release_date.slice(0,4) }}</span> }
-              @if (post.rating && +post.rating > 0) { <span class="rounded-md bg-white/10 px-2 py-0.5 text-amber-300">★ {{ post.rating }}</span> }
+              @if (post.rating && +post.rating > 0) { <span class="rounded-md bg-df-ink/10 px-2 py-0.5 text-amber-300">★ {{ post.rating }}</span> }
               @if (post.runtime && +post.runtime > 0) { <span>{{ +post.runtime }} min</span> }
             </div>
           }
-          <p class="mt-4 max-w-lg text-sm md:text-base leading-relaxed text-white/80 line-clamp-3 md:line-clamp-4">
+          <p class="mt-4 max-w-lg text-sm md:text-base leading-relaxed text-df-ink/80 line-clamp-3 md:line-clamp-4">
             {{ featuredPost()?.overview || i18n.t('hero.noSynopsis') }}
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
             @if (featuredPost(); as post) {
               <a [routerLink]="post | mediaUrl" [state]="{ media: post }"
-                 class="inline-flex items-center gap-2 rounded-lg bg-df-accent hover:bg-df-accent-hover px-5 py-3 text-sm font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                 class="inline-flex items-center gap-2 rounded-lg bg-df-accent hover:bg-df-accent-hover px-5 py-3 text-sm font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-ink">
                 <svg viewBox="0 0 24 24" fill="currentColor" class="size-5" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                 {{ i18n.t('hero.play') }}
               </a>
               <a [routerLink]="post | mediaUrl" [state]="{ media: post }"
-                 class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                 class="inline-flex items-center gap-2 rounded-lg border border-df-ink/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-df-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-ink">
                 {{ i18n.t('hero.moreInfo') }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </a>
               @if (hasTrailer()) {
                 <a [routerLink]="post | mediaUrl" [queryParams]="{ preview: 'trailer' }" [state]="{ media: post }"
-                   class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                   class="inline-flex items-center gap-2 rounded-lg border border-df-ink/20 bg-df-surface/80 hover:bg-df-overlay px-5 py-3 text-sm font-semibold text-df-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-ink">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
                   {{ i18n.t('hero.trailer') }}
                 </a>
