@@ -28,7 +28,7 @@ import { ApiMedia } from '@models';
          [class.from-black]="!isScrolled() && !isSearchActive()"
          [class.to-transparent]="!isScrolled() && !isSearchActive()">
 
-      <div class="max-w-[1920px] mx-auto px-[clamp(1.25rem,5vw,5rem)] flex items-center justify-between">
+      <div class="df-shell flex items-center justify-between">
 
         <!-- Logo -->
         <a routerLink="/" class="flex flex-col select-none cursor-pointer group">
