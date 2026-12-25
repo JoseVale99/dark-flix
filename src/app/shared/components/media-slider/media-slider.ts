@@ -9,7 +9,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
   selector: 'df-media-slider',
   template: `
     <div class="w-full relative group" (mouseenter)="checkScroll()">
-      <div class="flex items-center justify-between gap-3 px-[clamp(1.25rem,5vw,5rem)] mb-1">
+      <div class="flex items-center justify-between gap-3 px-(--df-gutter) mb-1">
         <h2 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-white">{{ title() }}</h2>
         @if (catalogLink(); as link) {
           <a [routerLink]="link" class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-2 text-xs sm:text-sm font-semibold text-df-muted hover:text-white focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
@@ -43,7 +43,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
         <div
           #sliderRef
           (scroll)="checkScroll()"
-          class="flex gap-3 md:gap-4 overflow-x-auto overflow-y-visible snap-x snap-proximity px-[clamp(1.25rem,5vw,5rem)] py-3 md:py-4 scroll-smooth hide-scrollbar scroll-px-[clamp(1.25rem,5vw,5rem)]"
+          class="flex gap-3 md:gap-4 overflow-x-auto overflow-y-visible snap-x snap-proximity px-(--df-gutter) py-3 md:py-4 motion-safe:scroll-smooth hide-scrollbar scroll-px-(--df-gutter)"
 >
 
           @if (loading()) {
@@ -118,7 +118,7 @@ export class MediaSliderComponent implements AfterViewInit, OnDestroy {
     if (this.sliderRef) {
       const el = this.sliderRef.nativeElement;
       const scrollAmount = el.clientWidth * 0.75;
-      el.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      el.scrollBy({ left: -scrollAmount, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   }
 
@@ -126,7 +126,7 @@ export class MediaSliderComponent implements AfterViewInit, OnDestroy {
     if (this.sliderRef) {
       const el = this.sliderRef.nativeElement;
       const scrollAmount = el.clientWidth * 0.75;
-      el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      el.scrollBy({ left: scrollAmount, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   }
 }

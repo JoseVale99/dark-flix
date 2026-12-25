@@ -11,11 +11,11 @@ import { MediaCardComponent } from '@shared/components/media-card/media-card';
         <h2 class="text-2xl font-bold text-white mb-6">{{ title() }}</h2>
       }
       
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 md:gap-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 md:gap-4 motion-safe:animate-df-enter">
         @for (item of mediaItems(); track item._id) {
           <df-media-card [media]="item" (selected)="mediaSelected.emit($event)" />
         } @empty {
-          <p class="text-gray-500 col-span-full">{{ i18n.t('grid.empty') }}</p>
+          <p class="text-df-muted col-span-full py-10 text-center">{{ i18n.t('grid.empty') }}</p>
         }
       </div>
     </div>

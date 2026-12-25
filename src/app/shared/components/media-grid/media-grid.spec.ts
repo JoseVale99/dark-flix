@@ -40,8 +40,8 @@ describe('MediaGridComponent', () => {
     
     const container = fixture.nativeElement.querySelector('.grid');
     expect(container.className).toContain('grid-cols-2');
-    expect(container.className).toContain('md:grid-cols-3');
-    expect(container.className).toContain('lg:grid-cols-4');
+    expect(container.className).toContain('md:grid-cols-4');
+    expect(container.className).toContain('lg:grid-cols-5');
     expect(container.textContent).toContain('Aún no hay contenido disponible.');
   });
 
