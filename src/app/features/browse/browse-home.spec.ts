@@ -68,4 +68,11 @@ describe('BrowseHomeComponent', () => {
     const hero = fixture.nativeElement.querySelector('df-hero-banner');
     expect(hero).toBeTruthy();
   });
+  it('keeps the API order and removes duplicate featured titles', () => {
+    const first = {_id: 3, title: 'First'} as ApiMedia;
+    const second = {_id: 8, title: 'Second'} as ApiMedia;
+    mockHeroSubject.next([first, second, first]);
+    expect(component.heroPosts()).toEqual([first, second]);
+  });
+
 });

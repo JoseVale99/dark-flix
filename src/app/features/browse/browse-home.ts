@@ -16,7 +16,7 @@ import { I18nService } from '@core/i18n/i18n.service';
   template: `
     <div class="min-h-screen w-full bg-df-background pb-20 overflow-x-hidden">
       <!-- Hero Principal -->
-      <df-hero-banner [featuredPost]="heroPost()" />
+      <df-hero-banner [featuredPosts]="heroPosts()" />
 
       <!-- Carruseles Verdaderos Segmentados -->
       <div class="relative z-20 df-container space-y-7 md:space-y-10 motion-safe:animate-df-enter">
@@ -93,13 +93,17 @@ export class BrowseHomeComponent {
   private heroResponse = toSignal(
     this.wpService.getMediaSliders().pipe(
       map(posts => {
-        if (!posts || posts.length === 0) return { data: undefined, error: false };
-        const randomFeatured = posts[Math.floor(Math.random() * posts.length)];
-        return { data: randomFeatured, error: false };
+        const seen = new Set<string>();
+        return (posts ?? []).filter(post => {
+          const id = String(post._id);
+          if (seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
       }),
-      catchError(() => of({ data: undefined as ApiMedia | undefined, error: true }))
+      catchError(() => of([] as ApiMedia[]))
     ),
-    { initialValue: { data: undefined as ApiMedia | undefined, error: false } }
+    { initialValue: [] as ApiMedia[] }
   );
 
   moviesResponse = toSignal(
@@ -126,7 +130,7 @@ export class BrowseHomeComponent {
     { initialValue: { data: [], error: false, loading: true } }
   );
 
-  heroPost = computed(() => this.heroResponse().data);
+  heroPosts = this.heroResponse;
 
   onMediaSelected(media: ApiMedia) {
     void this.router.navigateByUrl(this.navigation.buildUrl(media), { state: { media } });

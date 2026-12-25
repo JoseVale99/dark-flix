@@ -56,4 +56,24 @@ describe('HeroBannerComponent artwork', () => {
     expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
   });
 
+  it('rotates deterministically, wraps and pauses on manual navigation', () => {
+    const fixture = TestBed.createComponent(HeroBannerComponent);
+    const second = {...media, _id: 11, title: 'Second', slug: 'second'};
+    fixture.componentRef.setInput('featuredPosts', [media, second]);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.activePost()?.title).toBe('Demo');
+    component.move(1, true);
+    fixture.detectChanges();
+    expect(component.activePost()?.title).toBe('Second');
+    expect(component.paused()).toBe(true);
+    expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Second');
+    expect(fixture.nativeElement.querySelectorAll('img').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+    component.move(1);
+    expect(component.activePost()?.title).toBe('Demo');
+    component.move(-1);
+    expect(component.activePost()?.title).toBe('Second');
+  });
+
 });
