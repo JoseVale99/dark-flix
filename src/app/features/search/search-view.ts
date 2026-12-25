@@ -14,14 +14,14 @@ import { I18nService } from '@core/i18n/i18n.service';
   imports: [MediaGridComponent],
   providers: [MediaUrlPipe],
   template: `
-    <div class="max-w-400 mx-auto px-4 md:px-8 pt-8 pb-20 md:mt-8 min-h-[70vh]">
+    <div class="df-shell pt-8 md:pt-12 pb-24 min-h-[70vh]">
       @if (loading()) {
         <div class="flex items-center justify-center py-32">
           <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-df-accent"></div>
         </div>
       } @else {
         @if (searchQuery()) {
-          <h1 class="text-2xl md:text-3xl font-bold mb-8">
+          <h1 class="df-page-title text-white border-b border-white/10 pb-5 mb-7 md:mb-9 break-words motion-safe:animate-df-enter">
             {{ i18n.t('search.resultsFor') }} <span class="text-gray-400">"{{ searchQuery() }}"</span>
           </h1>
         }
