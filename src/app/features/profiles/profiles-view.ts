@@ -4,197 +4,163 @@ import { ProfileService, DfProfile } from '@services/profile';
 import { PROFILE_ICON_PATHS, PROFILE_ICON_KEYS, ProfileIconKey } from '@core/models/profile-icons';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 
 @Component({
   selector: 'df-profiles-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, LanguageSwitcherComponent],
+  imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent],
   template: `
-    <div class="min-h-screen bg-df-surface flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      <!-- Background atmosphere -->
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(229,9,20,0.08)_0%,transparent_70%)] pointer-events-none"></div>
-
-      <!-- Header: Logo PNG -->
-      <div class="absolute top-0 left-0 w-full p-5 md:p-8 flex items-center justify-between z-200">
-        <img src="images/logo/dark-flix.svg" class="h-8 md:h-12 object-contain" alt="DarkFlix">
-        <df-language-switcher />
-      </div>
-
-      @if (!editMode()) {
-        <!-- ── SELECCIÓN DE PERFIL ── -->
-        <div class="flex flex-col items-center gap-12 animate-fade-in mt-12">
-          <div class="text-center">
-            <h1 class="text-white text-3xl md:text-5xl font-black tracking-tight mb-2">{{ i18n.t('profiles.who') }}</h1>
-            <p class="text-gray-500 text-sm md:text-base">{{ i18n.t('profiles.select') }}</p>
-          </div>
-
-          <div class="flex flex-wrap justify-center gap-6 md:gap-10 max-w-2xl">
-            @for (profile of profileService.profiles(); track profile.id) {
-              @let isActive = profileService.activeProfile()?.id === profile.id;
-              <button (click)="selectProfile(profile)" class="group flex flex-col items-center gap-3 cursor-pointer">
-                <div class="relative w-24 h-24 md:w-32 md:h-32 rounded-2xl flex items-center justify-center
-                            transition-all duration-300 shadow-2xl"
-                     [class.ring-[6px]]="isActive"
-                     [class.ring-white]="isActive"
-                     [class.scale-110]="isActive"
-                     [class.border-transparent]="!isActive"
-                     [class.group-hover:ring-2]="!isActive"
-                     [class.group-hover:ring-white/50]="!isActive"
-                     [class.group-hover:scale-105]="!isActive"
-                     [style.background-color]="isActive ? profile.color + '66' : profile.color + '22'">
-                  <svg viewBox="0 0 256 256" class="w-12 h-12 md:w-16 md:h-16 transition-all duration-300"
-                       [style.fill]="isActive ? '#ffffff' : profile.color">
-                    <path [attr.d]="getIconPath(profile.avatar)" />
-                  </svg>
-                </div>
-                <span class="font-bold text-sm md:text-base transition-colors max-w-24 md:max-w-32 text-center leading-tight truncate px-1"
-                      [class.text-white]="isActive"
-                      [class.text-gray-400]="!isActive"
-                      [class.group-hover:text-white]="!isActive">
-                  {{ profile.name }}
-                </span>
-              </button>
-            }
-
-            <!-- Añadir Perfil (máx 4) -->
-            @if (profileService.profiles().length < 4) {
-              <button (click)="editMode.set('add')" class="group flex flex-col items-center gap-3 cursor-pointer">
-                <div class="w-24 h-24 md:w-32 md:h-32 rounded-2xl border-2 border-dashed border-white/20
-                            hover:border-white/60 group-hover:scale-105 transition-all duration-200
-                            flex items-center justify-center">
-                  <svg viewBox="0 0 256 256" class="w-10 h-10 fill-white/30 group-hover:fill-white/70 transition-colors duration-200">
-                    <path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z" />
-                  </svg>
-                </div>
-                <span class="text-gray-500 group-hover:text-white font-semibold text-sm transition-colors">{{ i18n.t('profiles.add') }}</span>
-              </button>
-            }
-          </div>
-
-          <button (click)="editMode.set('manage')"
-                  class="border border-white/30 hover:border-white text-white/60 hover:text-white font-bold
-                         px-8 py-3 rounded text-sm tracking-widest uppercase transition-all cursor-pointer">
-            {{ i18n.t('profiles.manage') }}
-          </button>
+    <main class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-df-background text-df-ink">
+      <div aria-hidden="true" class="absolute inset-0 -z-10 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-df-accent)_12%,transparent),transparent_60%)]"></div>
+      <header class="df-shell flex items-center justify-between gap-3 py-6 md:py-9">
+        <div>
+          <img src="/images/logo/dark-flix.svg" class="df-logo-dark w-32 md:w-44" alt="DarkFlix">
+          <img src="/images/logo/dark-flix-light.svg" class="df-logo-light w-32 md:w-44" alt="DarkFlix">
         </div>
+        <div class="flex items-center gap-2">
+          <df-language-switcher />
+          <df-theme-switcher />
+        </div>
+      </header>
 
-      } @else if (editMode() === 'manage') {
-        <!-- ── GESTIONAR PERFILES ── -->
-        <div class="flex flex-col items-center gap-8 w-full max-w-lg animate-fade-in">
-          <h2 class="text-white text-2xl md:text-4xl font-black tracking-tight w-full">{{ i18n.t('profiles.manage') }}</h2>
-
-          <div class="flex flex-col gap-3 w-full">
-            @for (profile of profileService.profiles(); track profile.id) {
-              <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3 py-3 min-w-0">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                     [style.background-color]="profile.color + '33'">
-                  <svg viewBox="0 0 256 256" class="w-6 h-6" [style.fill]="profile.color">
-                    <path [attr.d]="getIconPath(profile.avatar)" />
-                  </svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <p class="text-white font-bold truncate text-sm">{{ profile.name }}</p>
-                  @if (profileService.activeProfile()?.id === profile.id) {
-                    <p class="text-[10px] font-semibold" [style.color]="profile.color">{{ i18n.t('profiles.active') }}</p>
+      <div class="flex flex-1 flex-col justify-center mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 md:py-16">
+        @if (!editMode()) {
+          <section class="motion-safe:animate-df-enter">
+            <div class="mx-auto mb-10 max-w-xl text-center">
+              <p class="mb-3 text-sm font-semibold text-df-accent">{{ i18n.t('profiles.yours') }}</p>
+              <h1 class="df-page-title">{{ i18n.t('profiles.who') }}</h1>
+              <p class="mt-3 text-df-muted">{{ i18n.t('profiles.select') }}</p>
+            </div>
+            <div class="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 sm:gap-5">
+              @for (profile of profileService.profiles(); track profile.id) {
+                @let active = profileService.activeProfile()?.id === profile.id;
+                <button type="button" (click)="selectProfile(profile)"
+                  class="group relative flex w-[calc(50%-0.5rem)] max-w-44 flex-col items-center gap-4 rounded-2xl border border-df-border bg-df-surface p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-df-accent hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-accent sm:p-5 cursor-pointer"
+                  [class.border-df-accent]="active">
+                  <div class="relative flex size-20 sm:size-24 items-center justify-center overflow-hidden rounded-2xl shadow-inner ring-1 ring-white/15"
+                    [style.background]="'linear-gradient(145deg, ' + profile.color + ', #20151e 145%)'">
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,.25),transparent_60%)]"></div>
+                    <svg viewBox="0 0 256 256" aria-hidden="true" class="relative size-11 sm:size-13 fill-white drop-shadow-md"><path [attr.d]="getIconPath(profile.avatar)"/></svg>
+                    @if (active) {
+                      <span class="absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-white text-black shadow" [attr.title]="i18n.t('profiles.active')">
+                        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                      </span>
+                    }
+                  </div>
+                  <span class="w-full truncate font-semibold">{{ profile.name }}</span>
+                </button>
+              }
+              @if (profileService.profiles().length < 4) {
+                <button type="button" (click)="startAdd()" class="group flex w-[calc(50%-0.5rem)] max-w-44 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-df-border bg-df-surface/45 p-4 text-df-muted hover:text-df-ink hover:border-df-accent hover:bg-df-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-accent transition-all sm:p-5 cursor-pointer">
+                  <span class="size-20 sm:size-24 flex items-center justify-center rounded-2xl bg-df-elevated group-hover:bg-df-accent/10">
+                    <svg viewBox="0 0 24 24" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  </span>
+                  <span class="text-sm font-semibold">{{ i18n.t('profiles.add') }}</span>
+                </button>
+              }
+            </div>
+            <div class="mt-10 text-center">
+              <button type="button" (click)="editMode.set('manage')" class="inline-flex items-center gap-2 rounded-full border border-df-border bg-df-surface px-5 py-3 font-semibold text-sm hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent cursor-pointer transition-colors">
+                <svg viewBox="0 0 24 24" class="size-4 text-df-accent" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4L5 15l-1 5Z"/></svg>
+                {{ i18n.t('profiles.manage') }}
+              </button>
+            </div>
+          </section>
+        } @else if (editMode() === 'manage') {
+          <section class="mx-auto w-full max-w-3xl motion-safe:animate-df-enter">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-sm font-semibold text-df-accent mb-2">{{ profileService.profiles().length }} / 4</p>
+                <h1 class="df-page-title">{{ i18n.t('profiles.manage') }}</h1>
+                <p class="mt-3 text-sm text-df-muted">{{ i18n.t('profiles.manageHint') }}</p>
+              </div>
+              @if (profileService.profiles().length < 4) {
+                <button type="button" (click)="startAdd()" class="rounded-xl bg-df-accent px-4 py-3 text-sm font-semibold text-white hover:bg-df-accent-hover cursor-pointer">+ {{ i18n.t('profiles.add') }}</button>
+              }
+            </div>
+            <div class="grid gap-3">
+              @for (profile of profileService.profiles(); track profile.id) {
+                <article class="rounded-2xl border border-df-border bg-df-surface p-4 sm:p-5 shadow-sm">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <div class="size-14 shrink-0 rounded-xl flex items-center justify-center shadow-inner" [style.background]="'linear-gradient(140deg,' + profile.color + ',#20151e 145%)'">
+                      <svg viewBox="0 0 256 256" class="size-7 fill-white" aria-hidden="true"><path [attr.d]="getIconPath(profile.avatar)"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-20">
+                      <p class="font-semibold truncate">{{ profile.name }}</p>
+                      @if (profileService.activeProfile()?.id === profile.id) {
+                        <p class="flex items-center gap-1.5 mt-1 text-xs text-df-muted"><span class="size-2 bg-df-accent rounded-full"></span>{{ i18n.t('profiles.active') }}</p>
+                      }
+                    </div>
+                    <div class="flex shrink-0 gap-2">
+                      <button type="button" (click)="startEdit(profile)" class="rounded-lg border border-df-border px-3 py-2 text-sm font-semibold hover:bg-df-overlay transition-colors cursor-pointer">{{ i18n.t('profiles.edit') }}</button>
+                      @if (profileService.profiles().length > 1) {
+                        <button type="button" (click)="pendingDelete.set(profile.id)" class="rounded-lg px-3 py-2 text-sm font-semibold text-df-accent hover:bg-df-accent/10 transition-colors cursor-pointer">{{ i18n.t('profiles.delete') }}</button>
+                      }
+                    </div>
+                  </div>
+                  @if (pendingDelete() === profile.id) {
+                    <div class="mt-4 rounded-xl border border-df-accent/30 p-4 bg-df-accent/5">
+                      <p class="text-sm">{{ i18n.t('profiles.deleteConfirm', {name: profile.name}) }}</p>
+                      <div class="mt-3 flex gap-2 justify-end">
+                        <button type="button" (click)="pendingDelete.set(null)" class="rounded-lg border border-df-border px-3 py-2 text-sm cursor-pointer">{{ i18n.t('profiles.cancel') }}</button>
+                        <button type="button" (click)="confirmDelete(profile.id)" class="rounded-lg bg-df-accent text-white px-3 py-2 text-sm font-semibold cursor-pointer">{{ i18n.t('profiles.delete') }}</button>
+                      </div>
+                    </div>
                   }
+                </article>
+              }
+            </div>
+            <button type="button" (click)="cancelManage()" class="mt-6 inline-flex rounded-xl border border-df-border bg-df-surface px-5 py-3 font-semibold text-sm hover:bg-df-overlay cursor-pointer">{{ i18n.t('profiles.done') }}</button>
+          </section>
+        } @else {
+          <section class="mx-auto w-full max-w-3xl motion-safe:animate-df-enter">
+            <h1 class="df-page-title">{{ i18n.t(editMode() === 'add' ? 'profiles.new' : 'profiles.editTitle') }}</h1>
+            <p class="mt-3 text-df-muted">{{ i18n.t('profiles.customize') }}</p>
+            <form (ngSubmit)="saveProfile()" class="mt-7 grid overflow-hidden rounded-3xl border border-df-border bg-df-surface shadow-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+              <div class="relative flex min-h-48 flex-col items-center justify-center gap-4 overflow-hidden border-b border-df-border bg-df-elevated p-6 text-center md:border-r md:border-b-0">
+                <div class="absolute inset-0 opacity-20 pointer-events-none" [style.background]="'radial-gradient(circle at 50% 40%, ' + selectedColor() + ', transparent 65%)'"></div>
+                <div class="relative size-28 sm:size-36 rounded-3xl flex items-center justify-center shadow-xl ring-1 ring-white/20" [style.background]="'linear-gradient(140deg,' + selectedColor() + ',#20151e 145%)'">
+                  <svg viewBox="0 0 256 256" class="size-16 sm:size-20 fill-white drop-shadow-md" aria-hidden="true"><path [attr.d]="getIconPath(selectedAvatar())"/></svg>
                 </div>
-                <div class="flex gap-1.5 shrink-0">
-                  <button (click)="startEdit(profile)"
-                          class="text-gray-400 hover:text-white transition-colors text-xs border border-white/20 hover:border-white px-2.5 py-1.5 rounded cursor-pointer whitespace-nowrap">
-                    {{ i18n.t('profiles.edit') }}
-                  </button>
-                  @if (profileService.profiles().length > 1) {
-                    <button (click)="profileService.deleteProfile(profile.id)"
-                            class="text-gray-400 hover:text-df-accent transition-colors border border-white/10 hover:border-df-accent/50 px-2.5 py-1.5 rounded text-xs cursor-pointer whitespace-nowrap">
-                      {{ i18n.t('profiles.delete') }}
-                    </button>
-                  }
+                <p class="relative text-lg font-semibold break-all">{{ editName || i18n.t('profiles.namePlaceholder') }}</p>
+              </div>
+              <div class="flex flex-col gap-6 p-5 sm:p-7">
+                <div>
+                  <label for="profile-name" class="block mb-2 text-sm font-semibold">{{ i18n.t('profiles.name') }}</label>
+                  <input id="profile-name" [(ngModel)]="editName" name="profileName" maxlength="18" [placeholder]="i18n.t('profiles.namePlaceholder')" required class="w-full rounded-xl border border-df-border bg-df-background text-df-ink placeholder-df-subtle px-4 py-3 outline-none focus:border-df-accent focus:ring-1 focus:ring-df-accent">
+                </div>
+                <fieldset>
+                  <legend class="mb-3 text-sm font-semibold">{{ i18n.t('profiles.icon') }}</legend>
+                  <div class="grid grid-cols-6 gap-2">
+                    @for (key of iconKeys; track key) {
+                      <button type="button" (click)="selectedAvatar.set(key)" [attr.aria-label]="i18n.t('profiles.iconLabel', {icon:key})" [attr.aria-pressed]="selectedAvatar() === key" [class.border-df-accent]="selectedAvatar() === key" [class.bg-df-accent/10]="selectedAvatar() === key" class="aspect-square rounded-lg border border-df-border bg-df-elevated hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent flex items-center justify-center p-1.5 cursor-pointer transition-colors">
+                        <svg viewBox="0 0 256 256" class="w-full h-full max-w-7 max-h-7 fill-df-ink" aria-hidden="true"><path [attr.d]="getIconPath(key)"/></svg>
+                      </button>
+                    }
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend class="mb-3 text-sm font-semibold">{{ i18n.t('profiles.color') }}</legend>
+                  <div class="flex flex-wrap gap-2.5">
+                    @for (color of colors; track color) {
+                      <button type="button" (click)="selectedColor.set(color)" [attr.aria-label]="i18n.t('profiles.colorLabel', {color:color})" [attr.aria-pressed]="selectedColor() === color" [style.background-color]="color" class="size-8 rounded-full border border-black/10 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-df-accent cursor-pointer hover:scale-110 transition-transform">
+                        @if (selectedColor() === color) { <svg viewBox="0 0 24 24" class="size-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> }
+                      </button>
+                    }
+                  </div>
+                </fieldset>
+                <div class="flex gap-3 mt-1">
+                  <button type="button" (click)="cancelEdit()" class="flex-1 rounded-xl border border-df-border py-3 text-sm font-semibold hover:bg-df-overlay cursor-pointer">{{ i18n.t('profiles.cancel') }}</button>
+                  <button type="submit" [disabled]="!editName.trim()" class="flex-1 rounded-xl bg-df-accent text-white py-3 text-sm font-semibold hover:bg-df-accent-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">{{ i18n.t(editMode() === 'add' ? 'profiles.create' : 'profiles.save') }}</button>
                 </div>
               </div>
-            }
-          </div>
-
-          <button (click)="editMode.set(null)"
-                  class="border border-white/30 hover:border-white text-white/60 hover:text-white font-bold
-                         px-8 py-3 rounded text-sm tracking-widest uppercase transition-all cursor-pointer">
-            {{ i18n.t('profiles.done') }}
-          </button>
-        </div>
-
-      } @else if (editMode() === 'add' || editMode() === 'edit') {
-        <!-- ── AÑADIR / EDITAR PERFIL ── -->
-        <div class="flex flex-col items-center gap-8 w-full max-w-md animate-fade-in">
-          <div class="text-center w-full">
-            <h2 class="text-white text-2xl md:text-4xl font-black tracking-tight">
-              {{ editMode() === 'add' ? i18n.t('profiles.new') : i18n.t('profiles.editTitle') }}
-            </h2>
-            <p class="text-gray-500 text-sm mt-1">{{ i18n.t('profiles.customize') }}</p>
-          </div>
-
-          <!-- Preview Avatar -->
-          <div class="w-28 h-28 rounded-2xl flex items-center justify-center border-4 border-white/20 shadow-2xl"
-               [style.background-color]="selectedColor() + '33'">
-            <svg viewBox="0 0 256 256" class="w-16 h-16" [style.fill]="selectedColor()">
-              <path [attr.d]="getIconPath(selectedAvatar())" />
-            </svg>
-          </div>
-
-          <!-- Nombre -->
-          <div class="w-full">
-            <label class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2 block">{{ i18n.t('profiles.name') }}</label>
-            <input [(ngModel)]="editName" maxlength="18" [placeholder]="i18n.t('profiles.namePlaceholder')"
-                   class="w-full bg-white/10 border border-white/20 focus:border-white text-white placeholder-gray-500
-                          font-bold py-3 px-4 rounded-lg outline-none transition-colors text-lg">
-          </div>
-
-          <!-- Selección de Icono -->
-          <div class="w-full">
-            <label class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2 block">{{ i18n.t('profiles.icon') }}</label>
-            <div class="grid grid-cols-6 gap-2">
-              @for (key of iconKeys; track key) {
-                <button (click)="selectedAvatar.set(key)"
-                        [class.ring-2]="selectedAvatar() === key"
-                        [class.ring-white]="selectedAvatar() === key"
-                        [style.background-color]="selectedAvatar() === key ? selectedColor() + '44' : 'rgba(255,255,255,0.07)'"
-                        class="aspect-square rounded-xl flex items-center justify-center hover:bg-white/15 transition-all cursor-pointer p-2.5">
-                  <svg viewBox="0 0 256 256" class="w-full h-full" [style.fill]="selectedAvatar() === key ? selectedColor() : '#9ca3af'">
-                    <path [attr.d]="getIconPath(key)" />
-                  </svg>
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Selección de Color -->
-          <div class="w-full">
-            <label class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2 block">{{ i18n.t('profiles.color') }}</label>
-            <div class="flex gap-3 flex-wrap">
-              @for (color of colors; track color) {
-                <button (click)="selectedColor.set(color)"
-                        [class.ring-2]="selectedColor() === color"
-                        [class.ring-white]="selectedColor() === color"
-                        class="w-9 h-9 rounded-full transition-all cursor-pointer hover:scale-110 border-2 border-transparent"
-                        [style.background-color]="color">
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Acciones -->
-          <div class="flex gap-4 w-full">
-            <button (click)="cancelEdit()"
-                    class="flex-1 border border-white/30 hover:border-white text-white/60 hover:text-white font-bold py-3 rounded transition-all cursor-pointer">
-              {{ i18n.t('profiles.cancel') }}
-            </button>
-            <button (click)="saveProfile()"
-                    class="flex-1 bg-white text-black font-black py-3 rounded hover:bg-gray-200 transition-all cursor-pointer">
-              {{ editMode() === 'add' ? i18n.t('profiles.create') : i18n.t('profiles.save') }}
-            </button>
-          </div>
-        </div>
-      }
-    </div>
+            </form>
+          </section>
+        }
+      </div>
+    </main>
   `
 })
 export class ProfilesViewComponent {
@@ -204,6 +170,7 @@ export class ProfilesViewComponent {
 
   editMode   = signal<null | 'manage' | 'add' | 'edit'>(null);
   editingId  = signal<string | null>(null);
+  pendingDelete = signal<string | null>(null);
 
   // Form state
   editName       = '';
@@ -226,7 +193,28 @@ export class ProfilesViewComponent {
     this.router.navigate(['/']);
   }
 
+  startAdd(): void {
+    this.pendingDelete.set(null);
+    this.editingId.set(null);
+    this.editName = '';
+    this.selectedAvatar.set('cinema');
+    this.selectedColor.set(ProfileService.COLORS[0]);
+    this.editMode.set('add');
+  }
+
+  cancelManage(): void {
+    this.pendingDelete.set(null);
+    this.editMode.set(null);
+  }
+
+  confirmDelete(id: string): void {
+    if (id !== this.pendingDelete()) return;
+    this.profileService.deleteProfile(id);
+    this.pendingDelete.set(null);
+  }
+
   startEdit(profile: DfProfile): void {
+    this.pendingDelete.set(null);
     this.editingId.set(profile.id);
     this.editName = profile.name;
     this.selectedAvatar.set(profile.avatar);
@@ -241,7 +229,9 @@ export class ProfilesViewComponent {
   }
 
   saveProfile(): void {
+    if (!this.editName.trim()) return;
     if (this.editMode() === 'add') {
+      if (this.profileService.profiles().length >= 4) return;
       this.profileService.addProfile(this.editName, this.selectedAvatar(), this.selectedColor());
     } else if (this.editMode() === 'edit' && this.editingId()) {
       this.profileService.updateProfile(this.editingId()!, {

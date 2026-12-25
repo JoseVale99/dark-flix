@@ -86,6 +86,7 @@ export class ProfileService {
     // No se puede borrar si solo queda uno
     if (this.profiles().length <= 1) return;
     this.profiles.update(ps => ps.filter(p => p.id !== id));
+    if (this.activeProfile()?.id === id) this.logout();
     // Limpiar datos asociados al perfil eliminado
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(`df_my_list_${id}`);
