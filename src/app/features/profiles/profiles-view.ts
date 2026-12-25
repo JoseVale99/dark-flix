@@ -25,7 +25,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
         </div>
       </header>
 
-      <div class="flex flex-1 flex-col justify-center mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 md:py-16">
+      <div class="flex flex-1 flex-col justify-center mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 md:py-8">
         @if (!editMode()) {
           <section class="motion-safe:animate-df-enter">
             <div class="mx-auto mb-10 max-w-xl text-center">
@@ -37,8 +37,8 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
               @for (profile of profileService.profiles(); track profile.id) {
                 @let active = profileService.activeProfile()?.id === profile.id;
                 <button type="button" (click)="selectProfile(profile)"
-                  class="group relative flex w-[calc(50%-0.5rem)] max-w-44 flex-col items-center gap-4 rounded-2xl border border-df-border bg-df-surface p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-df-accent hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-accent sm:p-5 cursor-pointer"
-                  [class.border-df-accent]="active">
+                  class="group relative flex w-[calc(50%-0.5rem)] max-w-44 flex-col items-center gap-4 rounded-2xl border border-df-border bg-df-surface p-4 text-center shadow-sm transition-all aria-current:border-df-accent hover:-translate-y-1 hover:border-df-accent hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-df-accent sm:p-5 cursor-pointer"
+                  [attr.aria-current]="active ? 'true' : null">
                   <div class="relative flex size-20 sm:size-24 items-center justify-center overflow-hidden rounded-2xl shadow-inner ring-1 ring-white/15"
                     [style.background]="'linear-gradient(145deg, ' + profile.color + ', #20151e 145%)'">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,.25),transparent_60%)]"></div>
@@ -135,7 +135,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                   <legend class="mb-3 text-sm font-semibold">{{ i18n.t('profiles.icon') }}</legend>
                   <div class="grid grid-cols-6 gap-2">
                     @for (key of iconKeys; track key) {
-                      <button type="button" (click)="selectedAvatar.set(key)" [attr.aria-label]="i18n.t('profiles.iconLabel', {icon:key})" [attr.aria-pressed]="selectedAvatar() === key" [class.border-df-accent]="selectedAvatar() === key" [class.bg-df-accent/10]="selectedAvatar() === key" class="aspect-square rounded-lg border border-df-border bg-df-elevated hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent flex items-center justify-center p-1.5 cursor-pointer transition-colors">
+                      <button type="button" (click)="selectedAvatar.set(key)" [attr.aria-label]="i18n.t('profiles.iconLabel', {icon:key})" [attr.aria-pressed]="selectedAvatar() === key" class="aria-pressed:border-df-accent aria-pressed:bg-df-accent/10 aspect-square rounded-lg border border-df-border bg-df-elevated hover:bg-df-overlay focus-visible:outline-2 focus-visible:outline-df-accent flex items-center justify-center p-1.5 cursor-pointer transition-colors">
                         <svg viewBox="0 0 256 256" class="w-full h-full max-w-7 max-h-7 fill-df-ink" aria-hidden="true"><path [attr.d]="getIconPath(key)"/></svg>
                       </button>
                     }
