@@ -14,8 +14,8 @@
       try { if (localStorage.getItem('df.theme') === 'light') theme = 'light'; } catch (_) {}
       document.documentElement.dataset.theme = theme;
       document.documentElement.style.colorScheme = theme;
-      document.documentElement.style.backgroundColor = theme === 'light' ? '#f5f2f3' : '#100f12';
-      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f2f3' : '#100f12';
+      document.documentElement.style.backgroundColor = theme === 'light' ? '#f5f6f8' : '#100f12';
+      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f6f8' : '#100f12';
     })();
   </script>
 

@@ -10,7 +10,7 @@ import { PlaybackPositionService, PlaybackTarget, formatPlaybackTime, parsePlayb
       <details class="group rounded-xl border border-df-ink/10 bg-df-surface p-3 text-sm">
         <summary class="flex items-center justify-between gap-3 cursor-pointer font-semibold text-df-ink list-none">
           <span class="flex items-center gap-2">
-            <svg aria-hidden="true" class="size-4 text-df-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <svg aria-hidden="true" class="size-4 text-df-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             {{ i18n.t('details.playbackPosition') }}
           </span>
           <span class="text-df-muted tabular-nums">{{ saved() ? format(saved()!.seconds) : i18n.t('details.saveTime') }}</span>

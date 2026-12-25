@@ -54,12 +54,12 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
            </div>
         </div>
       } @else if (hasError()) {
-        <div class="flex flex-col items-center justify-center h-screen text-df-accent">
+        <div class="flex flex-col items-center justify-center h-screen text-df-accent-text">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <p class="font-semibold text-xl">{{ i18n.t('details.damaged') }}</p>
-          <button (click)="goBack()" class="mt-6 text-df-accent hover:text-df-ink transition-colors underline cursor-pointer">
+          <button (click)="goBack()" class="mt-6 text-df-accent-text hover:text-df-ink transition-colors underline cursor-pointer">
             {{ i18n.t('details.backHome') }}
           </button>
         </div>
@@ -72,7 +72,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                    (error)="onArtworkError(art.src)" alt="" decoding="async" fetchpriority="high"
                    class="h-full w-full object-cover object-center" [class.md:max-w-[1000px]]="!art.srcset" [class.md:ml-auto]="!art.srcset" />
             }
-            <div class="absolute inset-0 bg-linear-to-t from-df-background via-df-background/25 to-black/10"></div>
+            <div class="df-detail-scrim absolute inset-0 bg-linear-to-t from-df-background via-df-background/25 to-black/10"></div>
             <div class="hidden md:block absolute inset-0 bg-linear-to-r from-df-background via-df-background/35 to-transparent"></div>
           </div>
 
@@ -107,7 +107,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                 <df-badge [text]="movie()!.runtime + ' min'" variant="default" />
               }
               @if (movie()?.rating && movie()?.rating !== '0.0') {
-                <div class="flex items-center gap-1 bg-df-ink/10 px-2 py-0.5 rounded text-sm font-bold text-df-rating border border-df-ink/5 backdrop-blur-sm shadow">
+                <div class="flex items-center gap-1 bg-df-surface px-2 py-0.5 rounded text-sm font-bold text-df-rating border border-df-border backdrop-blur-sm shadow">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
@@ -145,7 +145,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
               <button (click)="myListService.toggleList(movie()!)"
                       class="bg-df-surface hover:bg-df-overlay border border-df-ink/15 text-df-ink font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors text-center text-sm md:text-base cursor-pointer">
                 @if (myListService.isInList(movie()!._id)) {
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent-text" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                   </svg>
                   {{ i18n.t('details.inMyList') }}
@@ -165,7 +165,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
                 @if (shareCopied()) {
-                  <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap animate-fade-in">
+                  <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap animate-fade-in">
                     {{ i18n.t('details.copied') }}
                   </span>
                 }
@@ -174,7 +174,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
               @if (trailerId()) {
                 <button (click)="openTrailer()"
                         class="bg-df-surface hover:bg-df-overlay border border-df-ink/15 text-df-ink font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors text-sm md:text-base cursor-pointer">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent-text" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
                   </svg>
                   {{ i18n.t('details.trailer') }}
@@ -283,7 +283,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                     <!-- Botón Continuar Viendo -->
                     @if (lastWatchedEpisode()) {
                       <div class="flex items-center gap-3 bg-df-accent/10 border border-df-accent/30 rounded-xl px-5 py-3 mb-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-df-accent shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-df-accent-text shrink-0" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M8 5v14l11-7z"/>
                         </svg>
                         <div class="flex-1 min-w-0">
@@ -314,12 +314,12 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
 
                           <div class="flex flex-col flex-1 z-10 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
-                              <h3 class="text-df-ink font-bold text-base md:text-lg group-hover:text-df-accent transition-colors leading-tight truncate">
+                              <h3 class="text-df-ink font-bold text-base md:text-lg group-hover:text-df-accent-text transition-colors leading-tight truncate">
                                 {{ ep.title.split(': ').pop() || ep.title }}
                               </h3>
                               <!-- Badge VISTO -->
                               @if (isEpisodeWatched(ep)) {
-                                <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-green-400 bg-green-500/15 border border-green-500/30 px-2 py-0.5 rounded-full shrink-0">
+                                <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-df-positive bg-green-500/15 border border-green-500/30 px-2 py-0.5 rounded-full shrink-0">
                                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                                   </svg>
@@ -349,7 +349,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                                [class.bg-green-500/10]="isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id"
                                [class.border-df-ink/20]="!isEpisodeWatched(ep) || selectedEpisodeId() === ep._id">
                             @if (isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id) {
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400 group-hover:text-df-ink transition-colors" viewBox="0 0 20 20" fill="currentColor">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-df-positive group-hover:text-df-ink transition-colors" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                               </svg>
                             } @else {
@@ -379,11 +379,11 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                           <!-- Placeholder: el video se muestra en el modal -->
                           <div class="flex flex-col items-center gap-3 text-center p-4">
                             <div class="w-16 h-16 rounded-full bg-df-accent/20 flex items-center justify-center border border-df-accent/30">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent-text" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8 5v14l11-7z"/>
                               </svg>
                             </div>
-                            <p class="text-df-accent font-bold text-sm">{{ i18n.t('details.theater') }}</p>
+                            <p class="text-df-accent-text font-bold text-sm">{{ i18n.t('details.theater') }}</p>
                             <button (click)="isTheaterMode.set(false)" class="text-xs text-df-subtle hover:text-df-ink underline cursor-pointer transition-colors">
                               {{ i18n.t('details.normalMode') }}
                             </button>
@@ -429,7 +429,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                               <div class="absolute inset-0 flex items-center justify-center bg-black z-20 p-6">
                                 <div class="text-center max-w-sm">
                                   <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-df-accent/20 flex items-center justify-center border border-df-accent/30">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                     </svg>
                                   </div>
@@ -488,7 +488,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                       <!-- Manual Error Link: siempre visible cuando el player está activo -->
                       @if (playerActivated() && !iframeError()) {
                         <div class="w-full flex justify-end mt-1">
-                          <button (click)="triggerManualError()" class="text-[10px] text-df-subtle hover:text-df-accent transition-colors flex items-center gap-1 opacity-60 hover:opacity-100 cursor-pointer">
+                          <button (click)="triggerManualError()" class="text-[10px] text-df-subtle hover:text-df-accent-text transition-colors flex items-center gap-1 opacity-60 hover:opacity-100 cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
@@ -518,7 +518,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                           <!-- Izquierda: Icono y Título (Calidad) -->
                           <div class="flex items-center gap-4 w-full md:w-auto">
                             <!-- Icono Estilo Llama Azul (Referencia de la imagen) -->
-                            <div class="text-blue-500 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+                            <div class="text-df-info shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
                               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M17.5 10c0 4.142-3.358 7.5-7.5 7.5s-7.5-3.358-7.5-7.5c0-1.745.59-3.35 1.583-4.633.344-.446.996-.401 1.28.093.59.99 1.63 1.624 2.802 1.583l.116-.008c.51-.059.957-.428 1.1-.926l.86-2.905c.16-.54.84-.716 1.26-.33.328.3.626.638.887 1.002.324.453.948.514 1.346.126 1.134-1.104 1.956-2.58 2.215-4.249.096-.61.85-.758 1.18-.235C16.892 4)94 17.5 7.24 17.5 10z"/>
                                 <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM12 20c-4.418 20-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8z" opacity=".1"/>
@@ -596,7 +596,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                                        {{ dl.server || dl.url.split('/')[2].replace('www.', '').split('.')[0] }}
                                     </span>
                                     <span class="text-[10px] md:text-xs text-df-subtle flex items-center gap-1 group-hover/link:text-df-subtle transition-colors">
-                                       <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-yellow-600/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                       <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-df-rating" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                       </svg>
                                       {{ i18n.t('details.protectedLink') }}
@@ -607,7 +607,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                                <!-- Right Accents -->
                                <div class="flex items-center gap-3 md:gap-6 z-10">
                                  <span class="text-df-subtle font-medium tracking-wide text-[10px] md:text-xs bg-df-elevated px-3 py-1.5 rounded-lg hidden sm:inline-block border border-df-ink/5 uppercase shadow-inner">{{ dl.lang }}</span>
-                                 <div class="text-df-accent group-hover/link:scale-110 transition-transform bg-df-accent/10 p-2 md:p-3 rounded-full border border-df-accent/20 flex items-center gap-1">
+                                 <div class="text-df-accent-text group-hover/link:scale-110 transition-transform bg-df-accent/10 p-2 md:p-3 rounded-full border border-df-accent/20 flex items-center gap-1">
                                    <!-- External link icon instead of download to indicate redirect -->
                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 md:w-5 md:h-5">
                                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -636,7 +636,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                             @if (actor.meta?.profile_path; as path) {
                                <img [src]="'https://image.tmdb.org/t/p/w276_and_h350_face' + path" class="w-full h-full object-cover shadow-inner hover:scale-110 transition-transform duration-500">
                             } @else {
-                               <div class="w-full h-full flex items-center justify-center text-3xl font-bold text-df-ink/20">{{ actor.term_name.charAt(0) }}</div>
+                               <div class="w-full h-full flex items-center justify-center text-3xl font-bold text-df-subtle">{{ actor.term_name.charAt(0) }}</div>
                             }
                           </div>
                           <p class="text-df-ink text-center font-bold text-xs md:text-sm leading-tight mb-1 line-clamp-2 px-1">{{ actor.term_name }}</p>
@@ -798,7 +798,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
           </div>
         </div>
       } @placeholder {
-        <div id="media-details-tabs" class="df-shell pb-24 flex flex-col items-center justify-center min-h-64 text-df-ink/20 scroll-mt-24">
+        <div id="media-details-tabs" class="df-shell pb-24 flex flex-col items-center justify-center min-h-64 text-df-muted scroll-mt-24">
           <div class="w-10 h-10 border-4 border-df-ink/5 border-t-df-accent rounded-full animate-spin mb-4"></div>
           <p class="text-xs font-bold uppercase tracking-widest animate-pulse">{{ i18n.t('details.loadingDetails') }}</p>
         </div>
@@ -812,7 +812,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
           <div class="absolute top-0 left-0 right-0 z-50 px-4 md:px-6 py-3 bg-linear-to-b from-black/90 to-transparent">
             <div class="flex items-center justify-between max-w-7xl mx-auto">
               <h2 class="text-df-ink font-bold tracking-wide text-sm md:text-lg uppercase drop-shadow-md truncate flex-1 mr-4">
-                {{ movie()?.title }} <span class="mx-1 text-df-accent">•</span> <span class="font-normal text-df-subtle capitalize">{{ currentEmbed()?.server || i18n.t('details.server') }}</span>
+                {{ movie()?.title }} <span class="mx-1 text-df-accent-text">•</span> <span class="font-normal text-df-subtle capitalize">{{ currentEmbed()?.server || i18n.t('details.server') }}</span>
               </h2>
               <button (click)="isTheaterMode.set(false)" aria-label="Cerrar reproductor" class="text-df-ink bg-df-ink/10 hover:bg-df-accent hover:text-white border border-df-ink/10 rounded-full p-3 md:p-2.5 transition-all backdrop-blur-md cursor-pointer shadow-2xl shrink-0 active:scale-90">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -842,7 +842,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                  <div class="absolute inset-0 flex items-center justify-center bg-black z-20 p-6">
                    <div class="text-center max-w-sm">
                      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-df-accent/20 flex items-center justify-center border border-df-accent/30">
-                       <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                       <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-df-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                        </svg>
                      </div>
@@ -922,7 +922,7 @@ import { youtubeTrailerId } from '@shared/utils/trailer';
                       }
                       <a [href]="hackstorePostUrl()" target="_blank"
                          class="w-full flex items-center gap-2 bg-df-ink/10 hover:bg-df-ink/20 text-df-ink text-xs font-bold py-2.5 px-3 rounded-lg transition-all cursor-pointer border border-df-ink/5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-df-info" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                         </svg>
                         {{ i18n.t('details.viewOriginal') }}

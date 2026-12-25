@@ -14,7 +14,7 @@ import { SkeletonCardComponent } from '@shared/components/skeleton-card/skeleton
         @if (catalogLink(); as link) {
           <a [routerLink]="link" class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-2 text-xs sm:text-sm font-semibold text-df-muted hover:text-df-ink focus-visible:outline-2 focus-visible:outline-df-accent transition-colors">
             {{ i18n.t('slider.exploreAll') }}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-df-accent" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-df-accent-text" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </a>
         }
       </div>

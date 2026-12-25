@@ -37,14 +37,14 @@ import { I18nService } from '@core/i18n/i18n.service';
       </svg>
 
       <p
-        class="relative mt-3 px-4 text-center text-[9px] md:text-[10px] font-bold uppercase tracking-[0.22em] text-white/35"
+        class="relative mt-3 px-4 text-center text-[9px] md:text-[10px] font-bold uppercase tracking-[0.22em] text-white/75"
       >
         {{ i18n.t('poster.noPoster') }}
       </p>
 
       @if (title()) {
         <p
-          class="relative mt-1.5 px-4 text-center text-[11px] md:text-sm font-bold leading-snug text-white/65 line-clamp-3"
+          class="relative mt-1.5 px-4 text-center text-[11px] md:text-sm font-bold leading-snug text-white/85 line-clamp-3"
         >
           {{ title() }}
         </p>

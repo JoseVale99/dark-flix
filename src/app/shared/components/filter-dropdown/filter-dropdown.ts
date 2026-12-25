@@ -55,7 +55,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                          [checked]="isSelected(opt.id)"
                          (change)="toggleSelection(opt.id, $event)"
                          class="peer opacity-0 absolute h-0 w-0">
-                  <div class="h-4 w-4 rounded border border-df-ink/20 bg-transparent flex items-center justify-center peer-focus:ring-2 ring-df-ink/30 peer-checked:bg-df-ink peer-checked:border-df-ink group-hover/item:border-df-ink/50 transition-all">
+                  <div class="h-4 w-4 rounded border border-df-subtle/75 bg-transparent flex items-center justify-center peer-focus:ring-2 ring-df-ink/30 peer-checked:bg-df-ink peer-checked:border-df-ink group-hover/item:border-df-ink/50 transition-all">
                     @if (isSelected(opt.id)) {
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-df-inverse" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />

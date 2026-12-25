@@ -15,10 +15,13 @@
   --color-df-subtle: #aaa6af;
   --color-df-inverse: #17141b;
   --color-df-rating: #facc15;
+  --color-df-positive: #6ee7a0;
+  --color-df-info: #93c5fd;
+  --color-df-accent-text: #ff7a8c;
 
   /* Marca */
   --color-df-accent: #da2549;
-  --color-df-accent-hover: #ee3f60;
+  --color-df-accent-hover: #c71e40;
   --color-df-accent-strong: #cf2043;
   --color-df-accent-dark: #a61734;
 
@@ -102,25 +105,28 @@ html {
 }
 html[data-theme="light"] {
   color-scheme: light;
-  background: #f5f2f3;
-  color: #211d25;
-  --color-df-background: #f5f2f3;
+  background: #f5f6f8;
+  color: #20232c;
+  --color-df-background: #f5f6f8;
   --color-df-surface: #ffffff;
-  --color-df-elevated: #f0edef;
-  --color-df-card: #eae5e9;
-  --color-df-overlay: #e5dfe4;
-  --color-df-border: #cec6ce;
-  --color-df-muted: #605863;
-  --color-df-subtle: #6d6470;
-  --color-df-ink: #211d25;
+  --color-df-elevated: #f0f1f4;
+  --color-df-card: #e9eaee;
+  --color-df-overlay: #e3e5eb;
+  --color-df-border: #cdd0d7;
+  --color-df-muted: #515865;
+  --color-df-subtle: #59616f;
+  --color-df-ink: #20232c;
   --color-df-inverse: #ffffff;
-  --color-df-rating: #916200;
+  --color-df-rating: #805000;
+  --color-df-positive: #17633e;
+  --color-df-info: #1b50b5;
+  --color-df-accent-text: #ae1938;
   --color-df-accent: #c51f43;
   --color-df-accent-hover: #aa1534;
   --color-df-accent-strong: #ae1938;
   --color-df-accent-dark: #a61734;
-  --color-df-skeleton: #ddd7dd;
-  --color-df-skeleton-soft: #ece8ec;
+  --color-df-skeleton: #dce0e6;
+  --color-df-skeleton-soft: #e9ecf0;
 }
 .df-cinema {
   color-scheme: dark;
@@ -135,6 +141,9 @@ html[data-theme="light"] {
   --color-df-ink: #f8f5f7;
   --color-df-inverse: #17141b;
   --color-df-rating: #facc15;
+  --color-df-positive: #6ee7a0;
+  --color-df-info: #93c5fd;
+  --color-df-accent-text: #ff7a8c;
 }
 html[data-theme="light"] .df-logo-dark { display: none; }
 html:not([data-theme="light"]) .df-logo-light { display: none; }
@@ -150,4 +159,24 @@ html[data-theme="light"] .df-nav-shadow { box-shadow: 0 8px 28px #30243012; }
     background: linear-gradient(to top, #100f12 0%, #100f1260 22%, transparent 55%),
       linear-gradient(to right, #100f12 0%, #100f12 18%, #100f12de 29%, #100f1266 53%, #100f1208 86%);
   }
+}
+
+
+/* Light mode is a separate editorial presentation, not a dark scene on white. */
+html[data-theme="light"] .df-hero-scrim {
+  background: linear-gradient(to top, #f5f6f8 0%, #f5f6f8 17%, #f5f6f8f5 34%, #f5f6f896 57%, #f5f6f81a 90%);
+}
+@media (min-width: 768px) {
+  html[data-theme="light"] .df-hero-artwork { width: 72%; }
+  html[data-theme="light"] .df-hero-copy { max-width: min(58%, 38rem); }
+  html[data-theme="light"] .df-hero-scrim {
+    background: linear-gradient(to top, #f5f6f8 0%, #f5f6f84d 16%, transparent 47%),
+      linear-gradient(to right, #f5f6f8 0%, #f5f6f8 29%, #f5f6f8e6 39%, #f5f6f84d 56%, transparent 79%);
+  }
+}
+
+
+/* Keep detail titles and metadata readable even on dark backdrops in light mode. */
+html[data-theme="light"] .df-detail-scrim {
+  background: linear-gradient(to top, #f5f6f8 0%, #f5f6f8 19%, #f5f6f8e8 44%, #f5f6f875 68%, transparent 100%);
 }

@@ -29,7 +29,7 @@ export class ThemeService {
   }
 
   private apply(theme: DfTheme): void {
-    const color = theme === 'light' ? '#f5f2f3' : '#100f12';
+    const color = theme === 'light' ? '#f5f6f8' : '#100f12';
     this.current.set(theme);
     const root = this.document.documentElement;
     root.dataset['theme'] = theme;
