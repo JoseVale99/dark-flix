@@ -180,3 +180,38 @@ html[data-theme="light"] .df-hero-scrim {
 html[data-theme="light"] .df-detail-scrim {
   background: linear-gradient(to top, #f5f6f8 0%, #f5f6f8 19%, #f5f6f8e8 44%, #f5f6f875 68%, transparent 100%);
 }
+
+
+/* Brand motion stays on transform/opacity, never layout or a full-screen blur. */
+.df-brand-mark, .df-brand-play { transform-box: fill-box; transform-origin: center; }
+.df-brand-mark { animation: df-brand-mark-in 640ms cubic-bezier(.2,.8,.2,1) backwards; }
+.df-brand-play { animation: df-brand-play-in 640ms cubic-bezier(.2,.8,.2,1) backwards; }
+.df-brand-wordmark { animation: df-brand-wordmark-in 560ms cubic-bezier(.2,.8,.2,1) backwards; }
+.df-brand-loading { animation: df-brand-loading 1.25s ease-in-out infinite; }
+@keyframes df-brand-mark-in {
+  0% { opacity: .4; transform: scale(.78) rotate(-9deg); }
+  62% { opacity: 1; transform: scale(1.06) rotate(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes df-brand-play-in {
+  0%, 22% { opacity: 0; transform: translateX(-5px); }
+  78%, 100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes df-brand-wordmark-in {
+  0% { opacity: .45; transform: translateX(6px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes df-brand-loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a:has(.df-brand-logo) .df-brand-mark { transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
+  a:has(.df-brand-logo):hover .df-brand-mark { transform: scale(1.08) rotate(-3deg); }
+  a:has(.df-brand-logo) .df-brand-play { transition: transform 220ms ease-out; }
+  a:has(.df-brand-logo):hover .df-brand-play { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .df-brand-mark, .df-brand-play, .df-brand-wordmark, .df-brand-loading { animation: none; }
+  .df-brand-loading { left: 33%; }
+}

@@ -10,6 +10,7 @@ import { ProfileService } from '@services/profile';
 import { profileAvatarUrl } from '@core/models/profile-icons';
 import { I18nService } from '@core/i18n/i18n.service';
 import { MediaNavigationService } from '@services/media-navigation';
+import { BrandLogoComponent } from '@shared/components/brand-logo/brand-logo';
 import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 import { MediaCardComponent } from '@shared/components/media-card/media-card';
@@ -18,7 +19,7 @@ import { ApiMedia } from '@models';
 @Component({
   selector: 'df-top-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, MediaCardComponent],
+  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, MediaCardComponent, BrandLogoComponent],
   template: `
     <nav class="fixed top-0 left-0 right-0 z-100 transition-all duration-300 df-nav-shadow"
          [class.bg-df-surface]="isScrolled() || isSearchActive()"
@@ -33,7 +34,7 @@ import { ApiMedia } from '@models';
 
         <!-- Logo -->
         <a routerLink="/" class="flex flex-col select-none cursor-pointer group">
-          <img src="/images/logo/dark-flix.svg" alt="DarkFlix" class="df-logo-dark h-auto w-25 sm:w-32 lg:w-40 object-contain transition-opacity group-hover:opacity-85"><img src="/images/logo/dark-flix-light.svg" alt="DarkFlix" class="df-logo-light h-auto w-25 sm:w-32 lg:w-40 object-contain transition-opacity group-hover:opacity-85">
+          <df-brand-logo variant="navigation" class="w-25 sm:w-32 lg:w-40" />
         </a>
 
         <!-- Desktop Global Navigation -->

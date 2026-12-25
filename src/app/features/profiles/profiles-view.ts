@@ -4,20 +4,20 @@ import { ProfileService, DfProfile } from '@services/profile';
 import { profileAvatarUrl, PROFILE_ICON_KEYS, ProfileIconKey } from '@core/models/profile-icons';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
+import { BrandLogoComponent } from '@shared/components/brand-logo/brand-logo';
 import { ThemeSwitcherComponent } from '@shared/components/theme-switcher/theme-switcher';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher';
 
 @Component({
   selector: 'df-profiles-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent],
+  imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, BrandLogoComponent],
   template: `
     <main class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-df-background text-df-ink">
       <div aria-hidden="true" class="absolute inset-0 -z-10 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-df-accent)_6%,transparent),transparent_60%)]"></div>
       <header class="df-shell flex items-center justify-between gap-3 py-6 md:py-9">
         <div>
-          <img src="/images/logo/dark-flix.svg" class="df-logo-dark w-32 md:w-44" alt="DarkFlix">
-          <img src="/images/logo/dark-flix-light.svg" class="df-logo-light w-32 md:w-44" alt="DarkFlix">
+          <df-brand-logo variant="profiles" class="w-32 md:w-44" />
         </div>
         <div class="flex items-center gap-2">
           <df-language-switcher />
