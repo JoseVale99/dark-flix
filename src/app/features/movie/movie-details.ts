@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, input, computed, signal, effect, ViewChild, untracked } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, computed, signal, effect, ViewChild, untracked, afterNextRender, Injector } from '@angular/core';
 import { Title, Meta, DomSanitizer } from '@angular/platform-browser';
 import { WpMediaService } from '@services/wp-media';
 import { MyListService } from '@services/my-list';
@@ -8,17 +8,20 @@ import { LamovieService } from '@api/lamovie';
 import { ApiMedia, ApiEpisode, ApiEmbed } from '@models';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, switchMap, combineLatest, filter, concat, delay, distinctUntilChanged, take, debounceTime } from 'rxjs';
-import { LazyImageDirective } from '@shared/directives/lazy-image';
-import { WpImagePipe } from '@shared/pipes/wp-image';
+import { WpImagePipe, responsiveArtwork } from '@shared/pipes/wp-image';
 import { BadgeComponent } from '@shared/components/badge/badge';
 import { PosterPlaceholderComponent } from '@shared/components/poster-placeholder/poster-placeholder';
 import { Location } from '@angular/common';
 import { SafePipe } from '@shared/pipes/safe';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MediaUrlPipe } from '@shared/pipes/media-url.pipe';
 import { IframeLoaderDirective } from '@shared/directives/iframe-loader';
 import { I18nService } from '@core/i18n/i18n.service';
+import { PlaybackPositionService, PlaybackTarget, formatPlaybackTime } from '@services/playback-position';
+import { PlaybackPositionDirective } from '@shared/directives/playback-position';
+import { PlaybackBookmarkComponent } from '@shared/components/playback-bookmark/playback-bookmark';
+import { youtubeTrailerId } from '@shared/utils/trailer';
 
 @Component({
   selector: 'df-movie-details',
@@ -26,11 +29,11 @@ import { I18nService } from '@core/i18n/i18n.service';
     <div class="min-h-screen w-full bg-df-background pb-20 overflow-x-hidden relative">
       @if (loadingOrPending()) {
         <!-- Skeleton Cinematic Backdrop -->
-        <div class="relative w-full h-[60vh] md:h-[85vh] bg-linear-to-r from-df-surface via-df-overlay to-df-surface bg-size-[200%_100%] animate-shimmer overflow-hidden">
+        <div class="relative w-full h-[40vh] md:h-[48vh] bg-linear-to-r from-df-surface via-df-overlay to-df-surface bg-size-[200%_100%] animate-shimmer overflow-hidden">
            <div class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-df-background to-transparent z-10"></div>
         </div>
         <!-- Skeleton Content Area -->
-        <div class="relative z-30 -mt-32 md:-mt-48 px-4 md:px-12 max-w-7xl mx-auto flex flex-col md:flex-row gap-8">
+        <div class="relative z-30 -mt-32 md:-mt-48 df-shell flex flex-col md:flex-row gap-8">
            <!-- Poster Skeleton -->
            <div class="hidden md:block w-1/4 shrink-0 shadow-2xl">
               <div class="aspect-poster rounded-lg bg-linear-to-r from-df-skeleton-soft via-df-skeleton to-df-skeleton-soft bg-size-[200%_100%] animate-shimmer ring-1 ring-white/5"></div>
@@ -61,48 +64,33 @@ import { I18nService } from '@core/i18n/i18n.service';
           </button>
         </div>
       } @else if (movie()) {
-        <!-- CAPA DE FONDO: Backdrop Absoluto Cinemático -->
-        <div class="absolute top-0 left-0 w-full h-screen overflow-hidden pointer-events-none">
-
-          <!-- Capa 1: Fondo escenográfico súper borroso (Proyección de luz) -->
-          <img dfLazyImage [lazySrc]="movie()! | wpImage:'backdrop'" (error)="onImageError($event)" class="absolute inset-0 w-full h-[150%] object-cover z-0 blur-[90px] opacity-40 mix-blend-screen" alt="Atmosphere">
-
-          <!-- Capa 2: Backdrop estirado con máscara Tailwind v4 nativa -->
-          <div class="absolute top-0 right-0 w-full md:w-[80%] h-[85vh] z-10 flex justify-end opacity-60 md:mask-[linear-gradient(to_right,transparent,black_20%)] mask-[linear-gradient(to_bottom,black_10%,transparent_90%)]">
-            <img dfLazyImage [lazySrc]="movie()! | wpImage:'backdrop'" (error)="onImageError($event)" class="w-full h-full object-cover md:object-right object-top" alt="Backdrop">
+        <!-- Cinematic header: one landscape image instead of doubled low-resolution artwork. -->
+        <header class="relative isolate df-container">
+          <div class="absolute top-0 right-0 -z-10 h-[clamp(15rem,56vw,29rem)] md:h-full md:max-h-[38rem] w-full md:w-[78%] overflow-hidden pointer-events-none">
+            @if (artwork(); as art) {
+              <img [src]="art.src" [attr.srcset]="art.srcset" [attr.sizes]="art.srcset ? '(min-width: 768px) 78vw, 100vw' : null"
+                   (error)="onArtworkError(art.src)" alt="" decoding="async" fetchpriority="high"
+                   class="h-full w-full object-cover object-center" [class.md:max-w-[1000px]]="!art.srcset" [class.md:ml-auto]="!art.srcset" />
+            }
+            <div class="absolute inset-0 bg-linear-to-t from-df-background via-df-background/25 to-black/10"></div>
+            <div class="hidden md:block absolute inset-0 bg-linear-to-r from-df-background via-df-background/35 to-transparent"></div>
           </div>
 
-          <!-- Capa 3: "Humo" (Smoke Fades) usando densidad paralela -->
-          <div class="absolute inset-0 bg-black/10 z-10"></div> <!-- Oscurecedor unificador ligero -->
+          <div class="df-shell relative z-10 pt-5">
+            <button type="button" (click)="goBack()" [attr.aria-label]="i18n.t('details.backHome')"
+                    class="size-11 flex items-center justify-center rounded-full border border-white/15 bg-df-background/80 text-white hover:bg-df-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+            </button>
+          </div>
 
-          <!-- Base sólida inferior para evitar cualquier corte -->
-          <div class="absolute inset-x-0 bottom-0 h-[20vh] bg-df-background z-20"></div>
-
-          <!-- Humo denso ascendente -->
-          <div class="absolute inset-x-0 bottom-[10vh] h-[70vh] bg-linear-to-t from-df-background from-20% via-df-background/80 to-transparent z-20"></div>
-
-          <!-- Sombra profunda interior adicional -->
-          <div class="absolute inset-0 bg-linear-to-t from-df-background via-transparent to-transparent z-20 opacity-80"></div>
-
-          <!-- Gradiente horizontal (para oscurecer la zona de texto) -->
-          <div class="absolute inset-y-0 left-0 w-full md:w-3/5 bg-linear-to-r from-df-background from-15% via-df-background/80 to-transparent z-20"></div>
-        </div>
-
-        <!-- Botón Volver -->
-        <button (click)="goBack()" class="absolute top-6 left-4 md:left-12 z-50 text-white/80 hover:text-white bg-df-background/50 hover:bg-df-accent rounded-full p-3 backdrop-blur-md transition-all duration-300 focus:outline-none hover:scale-110 shadow-lg border border-white/5 cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-        </button>
-
-        <!-- CONTENIDO PRINCIPAL FLOTANTE -->
-        <div class="relative z-30 pt-[35vh] md:pt-[40vh] px-4 md:px-12 max-w-7xl mx-auto flex flex-col md:flex-row gap-8 pb-12">
-
+          <div class="df-shell relative z-10 pt-[clamp(9rem,34vw,17rem)] sm:pt-40 md:pt-36 lg:pt-48 pb-8 md:pb-12 flex flex-col sm:flex-row sm:items-end gap-6 lg:gap-10 motion-safe:animate-df-enter">
           <!-- Left Column: Poster -->
-          <div class="hidden md:block w-1/4 shrink-0">
-            <div class="relative aspect-poster rounded-lg shadow-[0_0_40px_rgba(0,0,0,0.9)] overflow-hidden border border-white/5 ring-1 ring-white/10 group">
+          <div class="hidden sm:block w-40 md:w-52 lg:w-[clamp(220px,20vw,300px)] shrink-0">
+            <div class="relative aspect-poster rounded-xl shadow-2xl overflow-hidden ring-1 ring-white/15">
               @if (!posterFailed() && (movie()?.images?.poster || movie()?.images?.backdrop)) {
-                <img dfLazyImage [lazySrc]="movie()! | wpImage:'poster'" (error)="posterFailed.set(true)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Poster">
+                <img [src]="movie()! | wpImage:'poster'" (error)="posterFailed.set(true)" class="w-full h-full object-cover" [alt]="movie()!.title" loading="lazy" decoding="async">
               } @else {
                 <df-poster-placeholder [title]="movie()?.title || ''" />
               }
@@ -110,7 +98,7 @@ import { I18nService } from '@core/i18n/i18n.service';
           </div>
 
           <!-- Right Column: Info -->
-          <div class="flex-1 pt-4 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+          <div class="flex-1 min-w-0 text-white">
             <div class="flex flex-wrap gap-2 mb-4">
               @if (getQuality()) { <df-badge [text]="getQuality()!" variant="accent" /> }
               @if (getYear()) { <df-badge [text]="getYear()!" variant="default" /> }
@@ -128,7 +116,7 @@ import { I18nService } from '@core/i18n/i18n.service';
               }
             </div>
 
-            <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-tight mb-2 text-balance text-white"
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.08] mb-2 text-balance text-white"
                 [innerHTML]="movie()!.title">
             </h1>
 
@@ -137,25 +125,25 @@ import { I18nService } from '@core/i18n/i18n.service';
             }
 
             @if (movie()?.tagline) {
-              <p class="text-df-accent font-bold uppercase tracking-widest text-sm mb-6">{{ movie()!.tagline }}</p>
+              <p class="text-white/75 font-medium text-base mb-4">{{ movie()!.tagline }}</p>
             } @else {
               <div class="mb-6"></div>
             }
 
-            <div class="prose prose-invert prose-lg text-gray-300 mb-8 max-w-3xl leading-relaxed drop-shadow-md"
+            <div class="text-sm md:text-base text-gray-300 max-w-3xl leading-relaxed"
                  [innerHTML]="movie()!.overview">
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-4 mt-6">
-              <button (click)="playMedia()" class="bg-df-accent hover:bg-df-accent-dark text-white font-bold py-3 px-8 rounded flex items-center justify-center gap-2 transition-transform hover:scale-105 shadow-df-glow active:scale-95 text-center text-lg w-fit cursor-pointer">
+            <div class="flex flex-wrap gap-2.5 mt-6">
+              <button (click)="playMedia()" class="bg-df-accent hover:bg-df-accent-hover text-white font-semibold py-3 px-5 rounded-lg flex items-center justify-center gap-2 transition-colors text-center text-sm md:text-base cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 shrink-0">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
                 </svg>
-                {{ i18n.t('details.watchNow') }}
+                {{ movieResume() ? i18n.t('details.resumeAt', { time: formatTime(movieResume()!.seconds) }) : i18n.t('details.watchNow') }}
               </button>
 
               <button (click)="myListService.toggleList(movie()!)"
-                      class="bg-black/40 hover:bg-black/60 border border-white/20 text-white font-bold py-3 px-6 rounded flex items-center justify-center gap-2 transition-transform hover:scale-105 shadow-xl text-center text-lg w-fit cursor-pointer">
+                      class="bg-df-surface hover:bg-df-overlay border border-white/15 text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors text-center text-sm md:text-base cursor-pointer">
                 @if (myListService.isInList(movie()!._id)) {
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -172,7 +160,7 @@ import { I18nService } from '@core/i18n/i18n.service';
               <!-- Botón Compartir (Web Share API) -->
               <button (click)="shareMovie()"
                       [title]="i18n.t('details.share')"
-                      class="bg-black/40 hover:bg-black/60 border border-white/20 text-white font-bold py-3 px-5 rounded flex items-center justify-center gap-2 transition-transform hover:scale-105 shadow-xl cursor-pointer relative">
+                      class="bg-df-surface hover:bg-df-overlay border border-white/15 text-white py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer relative">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
@@ -183,9 +171,9 @@ import { I18nService } from '@core/i18n/i18n.service';
                 }
               </button>
 
-              @if (movie()?.trailer) {
-                <button (click)="activeTab.set('TRAILER'); scrollToTabs()"
-                        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold py-3 px-6 rounded flex items-center justify-center gap-2 transition-transform hover:scale-105 shadow-xl text-center text-lg w-fit cursor-pointer backdrop-blur-md">
+              @if (trailerId()) {
+                <button (click)="openTrailer()"
+                        class="bg-df-surface hover:bg-df-overlay border border-white/15 text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors text-sm md:text-base cursor-pointer">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-df-accent" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
                   </svg>
@@ -195,19 +183,20 @@ import { I18nService } from '@core/i18n/i18n.service';
             </div>
           </div>
 
-        </div>
+          </div>
+        </header>
 
         <!-- COMPONENTES EXTENDIDOS (TABS: REPRODUCTORES, DESCARGAS, REPARTO...) -->
         @defer (on viewport; prefetch on idle) {
-          <div class="max-w-7xl mx-auto px-6 pb-24 text-white relative z-30">
+          <div id="media-details-tabs" class="df-shell pb-16 md:pb-24 text-white relative z-30 scroll-mt-24">
 
           <!-- TABS NAVIGATION SCROLLABLE ON MOBILE -->
-          <div class="flex gap-6 md:gap-8 border-b border-white/10 mb-8 pt-8 overflow-x-auto hide-scrollbar snap-x w-full">
+          <div class="flex gap-2 border-b border-white/10 mb-6 pt-3 overflow-x-auto hide-scrollbar snap-x w-full">
             @if (movie()?.type === 'tvshows' || movie()?.type === 'animes') {
               <button (click)="activeTab.set('EPISODIOS')"
                       [class.text-white]="activeTab() === 'EPISODIOS'"
-                      [class.border-white]="activeTab() === 'EPISODIOS'"
-                      class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                      [class.border-df-accent]="activeTab() === 'EPISODIOS'"
+                      class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                       [class.text-gray-400]="activeTab() !== 'EPISODIOS'"
                       [class.border-transparent]="activeTab() !== 'EPISODIOS'">
                 {{ i18n.t('details.episodes') }}
@@ -216,8 +205,8 @@ import { I18nService } from '@core/i18n/i18n.service';
             @if (movie()?.type === 'movies' || selectedEpisodeId()) {
               <button (click)="activeTab.set('REPRODUCIR')"
                       [class.text-white]="activeTab() === 'REPRODUCIR'"
-                      [class.border-white]="activeTab() === 'REPRODUCIR'"
-                      class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                      [class.border-df-accent]="activeTab() === 'REPRODUCIR'"
+                      class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                       [class.text-gray-400]="activeTab() !== 'REPRODUCIR'"
                       [class.border-transparent]="activeTab() !== 'REPRODUCIR'">
                 {{ (movie()?.type === 'tvshows' || movie()?.type === 'animes') ? i18n.t('details.watchEpisode') : i18n.t('details.player') }}
@@ -225,33 +214,33 @@ import { I18nService } from '@core/i18n/i18n.service';
             }
             <button (click)="activeTab.set('REPARTO')"
                     [class.text-white]="activeTab() === 'REPARTO'"
-                    [class.border-white]="activeTab() === 'REPARTO'"
-                    class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                    [class.border-df-accent]="activeTab() === 'REPARTO'"
+                    class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                     [class.text-gray-400]="activeTab() !== 'REPARTO'"
                     [class.border-transparent]="activeTab() !== 'REPARTO'">
               {{ i18n.t('details.cast') }}
             </button>
             <button (click)="activeTab.set('GALERÍA')"
                     [class.text-white]="activeTab() === 'GALERÍA'"
-                    [class.border-white]="activeTab() === 'GALERÍA'"
-                    class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                    [class.border-df-accent]="activeTab() === 'GALERÍA'"
+                    class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                     [class.text-gray-400]="activeTab() !== 'GALERÍA'"
                     [class.border-transparent]="activeTab() !== 'GALERÍA'">
               {{ i18n.t('details.gallery') }}
             </button>
             <button (click)="activeTab.set('SIMILARES')"
                     [class.text-white]="activeTab() === 'SIMILARES'"
-                    [class.border-white]="activeTab() === 'SIMILARES'"
-                    class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                    [class.border-df-accent]="activeTab() === 'SIMILARES'"
+                    class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                     [class.text-gray-400]="activeTab() !== 'SIMILARES'"
                     [class.border-transparent]="activeTab() !== 'SIMILARES'">
               {{ i18n.t('details.similar') }}
             </button>
-            @if (movie()?.trailer) {
-              <button (click)="activeTab.set('TRAILER')"
+            @if (trailerId()) {
+              <button (click)="openTrailer()"
                       [class.text-white]="activeTab() === 'TRAILER'"
-                      [class.border-white]="activeTab() === 'TRAILER'"
-                      class="shrink-0 snap-start whitespace-nowrap pb-3 font-bold text-xs md:text-sm uppercase tracking-wider transition-all border-b-2 hover:text-white cursor-pointer"
+                      [class.border-df-accent]="activeTab() === 'TRAILER'"
+                      class="shrink-0 snap-start whitespace-nowrap px-3 md:px-4 py-3 font-semibold text-sm transition-colors border-b-2 hover:text-white cursor-pointer"
                       [class.text-gray-400]="activeTab() !== 'TRAILER'"
                       [class.border-transparent]="activeTab() !== 'TRAILER'">
                 {{ i18n.t('details.trailerTab') }}
@@ -264,9 +253,9 @@ import { I18nService } from '@core/i18n/i18n.service';
             @switch (activeTab()) {
 
               @case ('EPISODIOS') {
-                <div class="animate-fade-in max-w-5xl mx-auto flex flex-col gap-6">
+                <div class="motion-safe:animate-df-enter flex flex-col gap-4">
                   <!-- Control de Temporada -->
-                  <div class="flex justify-between items-center bg-df-elevated border border-white/5 py-3 px-6 rounded-xl">
+                  <div class="flex flex-wrap gap-3 justify-between items-center bg-df-surface border border-white/10 py-3 px-4 rounded-xl">
                     <h2 class="text-white font-bold text-lg md:text-xl">{{ i18n.t('details.selectEpisode') }}</h2>
                     <div class="relative min-w-40">
                       <select [ngModel]="selectedSeason()" (ngModelChange)="selectedSeason.set($event)"
@@ -299,7 +288,10 @@ import { I18nService } from '@core/i18n/i18n.service';
                         </svg>
                         <div class="flex-1 min-w-0">
                           <p class="text-white font-bold text-sm truncate">{{ i18n.t('details.continueWatching') }}</p>
-                          <p class="text-gray-400 text-xs truncate">T{{ lastWatchedEpisode()!.seasonNumber }} · E{{ lastWatchedEpisode()!.episodeNumber }} — {{ lastWatchedEpisode()!.title }}</p>
+                          <p class="text-gray-400 text-xs truncate">T{{ lastWatchedEpisode()!.seasonNumber }} · E{{ lastWatchedEpisode()!.episodeNumber }} · {{ lastWatchedEpisode()!.title }}</p>
+                          @if (lastWatchedEpisode()!.progressSeconds > 0) {
+                            <p class="text-xs text-df-muted">{{ i18n.t('details.positionSaved', { time: formatTime(lastWatchedEpisode()!.progressSeconds) }) }}</p>
+                          }
                         </div>
                         <button (click)="resumeLastEpisode()"
                                 class="shrink-0 bg-df-accent hover:bg-df-accent-dark text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer active:scale-95">
@@ -313,10 +305,10 @@ import { I18nService } from '@core/i18n/i18n.service';
                         <button (click)="playEpisode(ep)"
                                 class="flex items-center gap-4 text-left p-4 md:p-5 bg-df-elevated hover:bg-white/10 border border-white/5 transition-colors rounded-xl group relative overflow-hidden cursor-pointer"
                                 [class.border-df-accent]="selectedEpisodeId() === ep._id"
-                                [class.border-green-600/50]="episodeProgress.isWatched(movie()!._id, ep._id) && selectedEpisodeId() !== ep._id">
+                                [class.border-green-600/50]="isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id">
 
                           <!-- Número de capítulo gigante -->
-                          <div class="text-4xl md:text-5xl font-black text-white/5 group-hover:text-white/10 transition-colors mr-2 shrink-0">
+                          <div class="min-w-8 md:min-w-12 text-center text-xl md:text-3xl font-semibold tabular-nums text-df-muted shrink-0">
                             {{ ep.episode_number }}
                           </div>
 
@@ -326,7 +318,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                                 {{ ep.title.split(': ').pop() || ep.title }}
                               </h3>
                               <!-- Badge VISTO -->
-                              @if (episodeProgress.isWatched(movie()!._id, ep._id)) {
+                              @if (isEpisodeWatched(ep)) {
                                 <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-green-400 bg-green-500/15 border border-green-500/30 px-2 py-0.5 rounded-full shrink-0">
                                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
@@ -337,21 +329,26 @@ import { I18nService } from '@core/i18n/i18n.service';
                             </div>
                             <p class="text-gray-500 text-xs md:text-sm font-medium mt-1">{{ i18n.t('details.seasonEpisode', { s: ep.season_number, e: ep.episode_number }) }}</p>
 
+                            @if (episodeBookmark(ep); as position) {
+                              @if (position.seconds > 0 && !position.completed) {
+                                <p class="mt-1 text-xs text-df-muted tabular-nums">{{ i18n.t('details.positionSaved', { time: formatTime(position.seconds) }) }}</p>
+                              }
+                            }
                             <!-- Barra de progreso (si hay progreso parcial) -->
-                            @if (!episodeProgress.isWatched(movie()!._id, ep._id) && episodeProgress.getProgressPercent(movie()!._id, ep._id) > 0) {
+                            @if (!isEpisodeWatched(ep) && episodePercent(ep) > 0) {
                               <div class="mt-2 h-0.5 w-full bg-white/10 rounded-full overflow-hidden">
                                 <div class="h-full bg-df-accent rounded-full transition-all"
-                                     [style.width.%]="episodeProgress.getProgressPercent(movie()!._id, ep._id)"></div>
+                                     [style.width.%]="episodePercent(ep)"></div>
                               </div>
                             }
                           </div>
 
                           <!-- Icono derecho: check si visto, play si no -->
                           <div class="w-12 h-12 rounded-full border-2 flex items-center justify-center shrink-0 transition-all group-hover:bg-df-accent group-hover:border-df-accent"
-                               [class.border-green-500]="episodeProgress.isWatched(movie()!._id, ep._id) && selectedEpisodeId() !== ep._id"
-                               [class.bg-green-500/10]="episodeProgress.isWatched(movie()!._id, ep._id) && selectedEpisodeId() !== ep._id"
-                               [class.border-white/20]="!episodeProgress.isWatched(movie()!._id, ep._id) || selectedEpisodeId() === ep._id">
-                            @if (episodeProgress.isWatched(movie()!._id, ep._id) && selectedEpisodeId() !== ep._id) {
+                               [class.border-green-500]="isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id"
+                               [class.bg-green-500/10]="isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id"
+                               [class.border-white/20]="!isEpisodeWatched(ep) || selectedEpisodeId() === ep._id">
+                            @if (isEpisodeWatched(ep) && selectedEpisodeId() !== ep._id) {
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400 group-hover:text-white transition-colors" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                               </svg>
@@ -369,14 +366,14 @@ import { I18nService } from '@core/i18n/i18n.service';
               }
 
               @case ('REPRODUCIR') {
-                <div class="animate-fade-in flex flex-col gap-4">
+                <div class="motion-safe:animate-df-enter flex flex-col gap-4">
                   @if (allEmbeds().length === 0) {
                     <div class="text-gray-400 min-h-75 flex items-center justify-center border border-white/5 rounded-xl bg-black/20">
                       {{ i18n.t('details.searchingLinks') }}
                     </div>
                   } @else {
                     <!-- Iframe Container (solo visible cuando NO está en theater mode) -->
-                    <div class="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl relative border border-white/10 flex items-center justify-center group">
+                    <div class="w-full aspect-video bg-df-surface rounded-xl md:rounded-2xl overflow-hidden relative border border-white/10 flex items-center justify-center group">
                       @if (currentEmbed()) {
                         @if (isTheaterMode()) {
                           <!-- Placeholder: el video se muestra en el modal -->
@@ -395,16 +392,18 @@ import { I18nService } from '@core/i18n/i18n.service';
                           <!-- CLICK-TO-PLAY: Solo mostrar iframe si el usuario lo activó -->
                           @if (!playerActivated()) {
                             <!-- Poster con botón de reproducir -->
-                            <div class="absolute inset-0 flex flex-col items-center justify-center bg-black cursor-pointer group/play"
+                            <button type="button" class="absolute inset-0 flex flex-col items-center justify-center bg-df-surface cursor-pointer group/play focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white"
                                  (click)="activatePlayer()">
-                              @if (movie()?.images?.poster) {
-                              <img [src]="movie() | wpImage" alt="poster" (error)="onImageError($event)"
-                                     class="absolute inset-0 w-full h-full object-cover opacity-40" />
+                              @if (artwork(); as art) {
+                                <img [src]="art.src" [attr.srcset]="art.srcset" [attr.sizes]="art.srcset ? '90vw' : null"
+                                     (error)="onArtworkError(art.src)" alt="" loading="lazy" decoding="async"
+                                     class="absolute inset-0 w-full h-full object-cover" [class.md:max-w-[1000px]]="!art.srcset" [class.mx-auto]="!art.srcset" />
                               }
+                              <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10"></div>
                               <!-- Botón Play -->
                               <div class="relative z-10 flex flex-col items-center gap-3">
-                                <div class="w-20 h-20 rounded-full bg-df-accent flex items-center justify-center shadow-2xl shadow-df-accent-dark/60
-                                            group-hover/play:scale-110 transition-transform duration-200 active:scale-95">
+                                <div class="size-14 md:size-20 rounded-full bg-df-accent flex items-center justify-center shadow-xl
+                                            motion-safe:group-hover/play:scale-105 transition-transform duration-200">
                                   <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7z"/>
                                   </svg>
@@ -414,7 +413,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                                   <span class="text-gray-400 text-xs">{{ currentEmbed()!.server }} &bull; {{ currentEmbed()!.lang }}</span>
                                 }
                               </div>
-                            </div>
+                            </button>
                           } @else {
                             <!-- Loading state -->
                             @if (iframeLoading()) {
@@ -456,6 +455,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                                 class="absolute inset-0 w-full h-full"
                                 allowfullscreen
                                 dfIframeLoader
+                                [dfPlaybackPosition]="bookmarkTarget()"
                                 [timeoutMs]="10000"
                                 (loadError)="onIframeError()"
                                 (loadTimeout)="onIframeTimeout()"
@@ -467,8 +467,9 @@ import { I18nService } from '@core/i18n/i18n.service';
                       }
                     </div>
 
+                    <df-playback-bookmark [target]="bookmarkTarget()" />
                     <!-- Server Selector Responsive -->
-                    <div class="flex flex-wrap gap-2 mt-4">
+                    <div class="flex flex-wrap gap-2 p-3 md:p-4 bg-df-surface border border-white/10 rounded-xl">
                       @for (embed of allEmbeds(); track $index) {
                         <button (click)="selectedEmbedIndex.set($index); playerActivated.set(false); iframeError.set(false)"
                                 [class.bg-df-accent]="selectedEmbedIndex() === $index"
@@ -479,7 +480,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                                 [class.bg-white/5]="selectedEmbedIndex() !== $index"
                                 [class.text-gray-400]="selectedEmbedIndex() !== $index"
                                 [class.border-white/10]="selectedEmbedIndex() !== $index"
-                                class="shrink-0 whitespace-nowrap px-5 py-2 rounded-xl text-[10px] md:text-sm font-black transition-all border cursor-pointer hover:bg-white/10 active:scale-95 shadow-lg">
+                                class="shrink-0 whitespace-nowrap px-3 md:px-4 py-2.5 rounded-lg text-xs md:text-sm font-semibold transition-colors border cursor-pointer hover:bg-white/10">
                           {{ embed.server || i18n.t('details.serverFallback', { n: $index + 1 }) }} ({{ embed.lang }})
                         </button>
                       }
@@ -623,14 +624,14 @@ import { I18nService } from '@core/i18n/i18n.service';
               }
 
               @case ('REPARTO') {
-                <div class="animate-fade-in">
+                <div class="motion-safe:animate-df-enter">
                   @if (castState().length === 0) {
                     <div class="text-gray-400">{{ i18n.t('details.loadingCast') }}</div>
                   } @else {
                     <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-x-4 gap-y-8 pb-6 justify-items-center">
                       @for (actor of castState(); track actor.term_id) {
                         <div class="flex flex-col items-center w-full max-w-30">
-                          <div class="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden mb-3 border-2 border-white/10 bg-df-card relative">
+                          <div class="size-14 md:size-20 rounded-full overflow-hidden mb-3 border-2 border-white/10 bg-df-card relative">
                             <!-- Si la API provee path local, usualmente es de la base TMDB -->
                             @if (actor.meta?.profile_path; as path) {
                                <img [src]="'https://image.tmdb.org/t/p/w276_and_h350_face' + path" class="w-full h-full object-cover shadow-inner hover:scale-110 transition-transform duration-500">
@@ -648,7 +649,7 @@ import { I18nService } from '@core/i18n/i18n.service';
               }
 
               @case ('SIMILARES') {
-                <div class="animate-fade-in">
+                <div class="motion-safe:animate-df-enter">
                   @if (relatedState().length === 0) {
                     <div class="text-gray-400">{{ i18n.t('details.searchingRelated') }}</div>
                   } @else {
@@ -667,7 +668,7 @@ import { I18nService } from '@core/i18n/i18n.service';
               }
 
               @case ('GALERÍA') {
-                <div class="animate-fade-in">
+                <div class="motion-safe:animate-df-enter">
                   @if (galleryImages().length === 0) {
                     <div class="text-gray-400 py-8">{{ i18n.t('details.noGallery') }}</div>
                   } @else {
@@ -725,21 +726,24 @@ import { I18nService } from '@core/i18n/i18n.service';
                 }
               }
               @case ('TRAILER') {
-                <div class="animate-fade-in flex flex-col items-center">
+                <div class="motion-safe:animate-df-enter flex flex-col items-center">
                   @if (trailerUrl()) {
-                    <div class="w-full max-w-5xl aspect-video rounded-2xl overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.7)] border border-white/10 bg-black relative group">
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.7)] border border-white/10 bg-black relative group">
 
                       @if (!showTrailerPlayer()) {
                         <!-- Poster Overlay View -->
                         <div class="absolute inset-0 z-10 flex items-center justify-center cursor-pointer overflow-hidden" (click)="showTrailerPlayer.set(true)">
                           <!-- Backdrop with blur-in effect -->
-                          <img [src]="movie()! | wpImage:'backdrop'" (error)="onImageError($event)" class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 brightness-50" alt="Trailer Preview">
+                          @if (artwork(); as art) {
+                            <img [src]="art.src" [attr.srcset]="art.srcset" [attr.sizes]="art.srcset ? '90vw' : null"
+                                 (error)="onArtworkError(art.src)" alt="" loading="lazy" decoding="async"
+                                 class="absolute inset-0 w-full h-full object-cover brightness-75" [class.md:max-w-[1000px]]="!art.srcset" [class.mx-auto]="!art.srcset">
+                          }
 
                           <!-- Glassmorphism Content -->
                           <div class="absolute inset-0 bg-black/20 flex flex-col items-center justify-center gap-6">
                             <!-- Glowing Play Button -->
-                            <div class="w-20 h-20 md:w-28 md:h-28 rounded-full bg-df-accent flex items-center justify-center shadow-df-glow-lg group-hover:scale-110 transition-transform duration-500 relative">
-                               <div class="absolute inset-0 rounded-full animate-ping bg-df-accent opacity-20"></div>
+                            <div class="size-14 md:size-20 rounded-full bg-df-accent flex items-center justify-center shadow-df-glow-lg group-hover:scale-110 transition-transform duration-500 relative">
                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 md:w-14 md:h-14 text-white ml-2" fill="currentColor" viewBox="0 0 24 24">
                                  <path d="M8 5v14l11-7z" />
                                </svg>
@@ -794,7 +798,7 @@ import { I18nService } from '@core/i18n/i18n.service';
           </div>
         </div>
       } @placeholder {
-        <div class="max-w-7xl mx-auto px-6 pb-24 flex flex-col items-center justify-center min-h-64 text-white/20">
+        <div id="media-details-tabs" class="df-shell pb-24 flex flex-col items-center justify-center min-h-64 text-white/20 scroll-mt-24">
           <div class="w-10 h-10 border-4 border-white/5 border-t-df-accent rounded-full animate-spin mb-4"></div>
           <p class="text-xs font-bold uppercase tracking-widest animate-pulse">{{ i18n.t('details.loadingDetails') }}</p>
         </div>
@@ -815,6 +819,9 @@ import { I18nService } from '@core/i18n/i18n.service';
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
+            </div>
+            <div class="max-w-sm ml-auto mt-2">
+              <df-playback-bookmark [target]="bookmarkTarget()" />
             </div>
           </div>
 
@@ -863,6 +870,7 @@ import { I18nService } from '@core/i18n/i18n.service';
                @if (playerActivated() && playerUrl()) {
                  <iframe [src]="playerUrl()! | safe:'resourceUrl'" class="w-full h-full border-none" allowfullscreen
                    dfIframeLoader
+                   [dfPlaybackPosition]="bookmarkTarget()"
                    (loadError)="onIframeError()"
                    (loadTimeout)="onIframeTimeout()"
                    (loadSuccess)="onIframeSuccess()"></iframe>
@@ -953,7 +961,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterModule, LazyImageDirective, WpImagePipe, BadgeComponent, SafePipe, FormsModule, MediaUrlPipe, IframeLoaderDirective, PosterPlaceholderComponent]
+  imports: [RouterModule, WpImagePipe, BadgeComponent, SafePipe, FormsModule, MediaUrlPipe, IframeLoaderDirective, PosterPlaceholderComponent, PlaybackPositionDirective, PlaybackBookmarkComponent]
 })
 export class MovieDetailsComponent {
   typeSlug = input.required<string>();
@@ -969,6 +977,12 @@ export class MovieDetailsComponent {
   private titleService = inject(Title);
   private metaService = inject(Meta);
   private sanitizer = inject(DomSanitizer);
+  private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
+  private readonly playbackPositions = inject(PlaybackPositionService);
+  private readonly previewRequest = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  readonly formatTime = formatPlaybackTime;
+  private lastTrailerRequest = '';
   private lastResetMediaId: string | number = '';
   private lastHandledEmbedUrl = '';
 
@@ -1019,6 +1033,29 @@ export class MovieDetailsComponent {
   );
 
   movie = computed(() => this.mediaState()?.data || null);
+  private readonly failedArtwork = signal<ReadonlySet<string>>(new Set());
+  readonly artwork = computed(() => responsiveArtwork(this.movie(), this.failedArtwork()));
+  readonly trailerId = computed(() => youtubeTrailerId(this.movie()?.trailer));
+  readonly bookmarkTarget = computed<PlaybackTarget | null>(() => {
+    const media = this.movie();
+    if (!media) return null;
+    if (['tvshows', 'series', 'animes', 'anime'].includes(media.type)) {
+      const ep = this.selectedEpisode();
+      if (!ep) return null;
+      return { mediaId: media._id, episodeId: ep._id, season: Number(ep.season_number), episode: Number(ep.episode_number), title: ep.title };
+    }
+    return { mediaId: media._id, title: media.title };
+  });
+  readonly movieResume = computed(() => {
+    const item = this.bookmarkTarget();
+    const position = item && item.episodeId == null ? this.playbackPositions.get(item) : undefined;
+    return position && !position.completed && position.seconds > 0 ? position : undefined;
+  });
+
+  onArtworkError(source: string): void {
+    this.failedArtwork.update(previous => new Set([...previous, source]));
+  }
+
 
   playMedia() {
     if (this.movie()?.type === 'tvshows' || this.movie()?.type === 'animes') {
@@ -1031,37 +1068,50 @@ export class MovieDetailsComponent {
     }
   }
 
-  /** Reproduce un episodio y lo marca como visto en el cache del navegador. */
+  /** Explicit episode selection; opening a player does not mark the episode as finished. */
   playEpisode(ep: ApiEpisode): void {
-    const movieId = this.movie()?._id;
-    if (!movieId) return;
+    if (!this.movie()) return;
+    this.resetPlayerState();
     this.selectedEpisodeId.set(ep._id);
     this.activeTab.set('REPRODUCIR');
     this.isTheaterMode.set(true);
-    // Marcar el episodio como visto al iniciar la reproducción
-    this.episodeProgress.markAsWatched(
-      movieId,
-      ep._id,
-      Number(ep.season_number),
-      Number(ep.episode_number),
-      ep.title
-    );
   }
 
-  /**
-   * Computed: último episodio visto/en progreso de la serie actual.
-   * Solo aplica para series y animes.
-   */
+  episodeBookmark(ep: ApiEpisode) {
+    const movie = this.movie();
+    if (!movie) return undefined;
+    return this.playbackPositions.get({ mediaId: movie._id, episodeId: ep._id, title: ep.title });
+  }
+
+  isEpisodeWatched(ep: ApiEpisode): boolean {
+    const saved = this.episodeBookmark(ep);
+    if (saved) return saved.completed || (saved.duration > 0 && saved.seconds / saved.duration >= 0.9);
+    return this.episodeProgress.isWatched(this.movie()!._id, ep._id);
+  }
+
+  episodePercent(ep: ApiEpisode): number {
+    const saved = this.episodeBookmark(ep);
+    if (saved && saved.duration > 0) return Math.min(100, Math.round(saved.seconds / saved.duration * 100));
+    return saved ? 0 : this.episodeProgress.getProgressPercent(this.movie()!._id, ep._id);
+  }
+
+  /** Prefer an actual saved checkpoint, while keeping legacy episode history readable. */
   lastWatchedEpisode = computed(() => {
     const mv = this.movie();
-    if (!mv || (mv.type !== 'tvshows' && mv.type !== 'animes')) return undefined;
+    if (!mv || !['tvshows', 'series', 'animes', 'anime'].includes(mv.type)) return undefined;
+    const saved = this.playbackPositions.latest(mv._id);
+    if (saved?.episodeId != null) {
+      return { episodeId: saved.episodeId, seasonNumber: saved.season ?? 1, episodeNumber: saved.episode ?? 1,
+        title: saved.title, progressSeconds: saved.seconds };
+    }
     return this.episodeProgress.getLastWatchedEpisode(mv._id);
   });
 
-  /** Reanuda la reproducción del último episodio visto. */
   resumeLastEpisode(): void {
     const last = this.lastWatchedEpisode();
     if (!last) return;
+    this.resetPlayerState();
+    this.selectedSeason.set(String(last.seasonNumber));
     this.selectedEpisodeId.set(last.episodeId);
     this.activeTab.set('REPRODUCIR');
     this.isTheaterMode.set(true);
@@ -1211,7 +1261,7 @@ export class MovieDetailsComponent {
   selectedEpisode = computed(() => {
     const episodeId = this.selectedEpisodeId();
     if (!episodeId) return undefined;
-    return this.episodesResponse()?.posts?.find((ep) => ep._id === episodeId);
+    return this.episodesResponse()?.posts?.find((ep) => String(ep._id) === String(episodeId) && String(ep.season_number) === this.selectedSeason());
   });
 
   /**
@@ -1315,35 +1365,23 @@ export class MovieDetailsComponent {
   });
 
   trailerUrl = computed(() => {
-    const trailer = this.movie()?.trailer;
-    if (!trailer) return null;
-
-    let videoId = '';
-    // Si el trailer ya es un ID directo de 11 caracteres
-    if (trailer.length === 11 && !trailer.includes('/')) {
-      videoId = trailer;
-    } else {
-      // Buscar si es URL completa de YouTube
-      const match = trailer.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))((\w|-){11})/);
-      if (match && match[1]) {
-        videoId = match[1];
-      }
-    }
-
-    if (videoId) {
-      // Usar autoplay=1 cuando se activa el player para que el usuario no tenga que dar click de nuevo
-      const autoplay = this.showTrailerPlayer() ? '1' : '0';
-      return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=${autoplay}`);
-    }
-
-    return null;
+    const id = this.trailerId();
+    if (!id) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=${this.showTrailerPlayer() ? '1' : '0'}`);
   });
+
+  openTrailer(): void {
+    this.resetPlayerState();
+    this.showTrailerPlayer.set(false);
+    this.activeTab.set('TRAILER');
+    this.scrollToTabs();
+  }
 
   scrollToTabs() {
     // Buscar la sección de tabs por su contenedor
-    const element = document.querySelector('.max-w-7xl.mx-auto.px-6.pb-24');
+    const element = document.getElementById('media-details-tabs');
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     }
   }
 
@@ -1385,6 +1423,8 @@ export class MovieDetailsComponent {
         if (currentMovie._id !== this.lastResetMediaId) {
           this.lastResetMediaId = currentMovie._id;
           untracked(() => {
+            this.posterFailed.set(false);
+            this.resetPlayerState();
             this.activeTab.set((currentMovie.type === 'tvshows' || currentMovie.type === 'animes') ? 'EPISODIOS' : 'REPRODUCIR');
             this.selectedEpisodeId.set(undefined);
             this.selectedSeason.set('1');
@@ -1399,6 +1439,23 @@ export class MovieDetailsComponent {
           });
         }
       }
+    });
+
+    effect(() => {
+      const movie = this.movie();
+      const requested = this.previewRequest().get('preview') === 'trailer';
+      if (!requested || !movie || !this.trailerId()) {
+        this.lastTrailerRequest = '';
+        return;
+      }
+      const key = String(movie._id);
+      if (key === this.lastTrailerRequest) return;
+      this.lastTrailerRequest = key;
+      untracked(() => {
+        this.activeTab.set('TRAILER');
+        this.showTrailerPlayer.set(false);
+        afterNextRender(() => this.scrollToTabs(), { injector: this.injector });
+      });
     });
   }
 

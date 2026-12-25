@@ -8,11 +8,11 @@ import { I18nService } from '@core/i18n/i18n.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   template: `
-    <div class="relative min-w-40 w-full group">
+    <div class="sm:relative min-w-24 sm:min-w-36 w-full group">
       <!-- Dropdown Toggle Button -->
       <button type="button"
               (click)="toggle()"
-              class="w-full flex items-center justify-between bg-df-elevated border border-white/10 text-gray-300 font-medium text-sm rounded px-4 py-2 hover:bg-white/5 hover:text-white transition-colors focus:outline-none focus:ring-1 focus:ring-white/20">
+              class="w-full flex items-center justify-between bg-df-elevated border border-white/10 text-gray-300 font-medium text-sm rounded-lg px-3 py-2.5 hover:bg-white/5 hover:text-white transition-colors focus:outline-none focus:ring-1 focus:ring-white/20">
         <span>
           {{ title() }}
           @if (selected().length > 0) {
@@ -26,7 +26,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 
       <!-- Dropdown Menu -->
       @if (isOpen()) {
-        <div class="absolute z-50 left-0 top-full mt-2 w-64 bg-df-elevated border border-white/10 rounded-lg shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div class="absolute z-50 left-0 right-0 sm:right-auto lg:left-auto lg:right-0 top-full mt-2 w-auto sm:w-64 bg-df-elevated border border-white/10 rounded-lg shadow-2xl overflow-hidden motion-safe:animate-df-enter">
 
           <!-- Search Box -->
           <div class="p-3 border-b border-white/5">

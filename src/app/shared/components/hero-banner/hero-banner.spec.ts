@@ -47,4 +47,13 @@ describe('HeroBannerComponent artwork', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.artwork()?.src).toContain('/backdrops/demo.webp');
   });
+  it('links to a trailer preview only for a valid trailer and does not mount a player', () => {
+    const fixture = TestBed.createComponent(HeroBannerComponent);
+    fixture.componentRef.setInput('featuredPost', { ...media, trailer: 'Demo1234567' });
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a[href*="preview=trailer"]');
+    expect(link).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+  });
+
 });
