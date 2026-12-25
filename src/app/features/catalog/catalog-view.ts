@@ -24,14 +24,14 @@ interface CatalogQuery {
   imports: [MediaGridComponent, FormsModule, FilterDropdownComponent],
   providers: [MediaUrlPipe],
   template: `
-    <div class="max-w-400 mx-auto px-5 sm:px-8 lg:px-16 pt-8 pb-24 md:mt-8 min-h-[70vh]">
+    <div class="df-shell pt-8 md:pt-12 pb-24 min-h-[70vh]">
 
-      <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6">
-        <h1 class="text-3xl md:text-5xl font-bold tracking-tight flex items-center gap-3">
+      <div class="relative z-20 flex flex-col lg:flex-row lg:items-center justify-between mb-7 md:mb-9 gap-4 border-b border-white/10 pb-5 motion-safe:animate-df-enter">
+        <h1 class="df-page-title text-white">
           {{ pageTitle() }}
         </h1>
 
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
+        <div class="relative flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
           <df-filter-dropdown
             kind="genre"
             [title]="i18n.t('catalog.genre')"
@@ -66,7 +66,7 @@ interface CatalogQuery {
           (mediaSelected)="onMediaSelected($event)" />
 
         @if (items().length > 0) {
-          <div class="mt-20 mb-12 flex flex-col items-center justify-center gap-6">
+          <div class="mt-12 mb-8 flex flex-col items-center justify-center gap-6">
             @if (hasMoreItems() || loading()) {
                <button
                  type="button"
