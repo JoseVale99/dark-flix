@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, inject, ElementRef, ViewChild, effect, DestroyRef, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, inject, ElementRef, ViewChild, effect, DestroyRef, PLATFORM_ID, HostListener } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
@@ -62,8 +62,8 @@ import { ApiMedia } from '@models';
 
           <!-- Avatar del Perfil Activo -->
           @if (profileService.activeProfile(); as profile) {
-            <div class="relative">
-              <button type="button" [attr.aria-label]="i18n.t('nav.activeProfile')" [attr.aria-expanded]="profileMenuOpen()" (click)="profileMenuOpen.update(v => !v)"
+            <div #profileMenuRoot class="relative">
+              <button #profileMenuTrigger type="button" [attr.aria-label]="i18n.t('nav.activeProfile')" [attr.aria-expanded]="profileMenuOpen()" (click)="profileMenuOpen.update(v => !v)"
                       class="size-8 sm:size-9 rounded-lg flex items-center justify-center cursor-pointer border-2 border-transparent hover:border-df-ink transition-all"
                       [style.background-color]="profile.color + '33'">
                 <svg viewBox="0 0 256 256" class="w-5 h-5" [style.fill]="profile.color">
@@ -72,7 +72,7 @@ import { ApiMedia } from '@models';
               </button>
 
               @if (profileMenuOpen()) {
-                <div class="absolute right-0 top-12 bg-df-surface border border-df-ink/10 rounded-xl shadow-2xl w-48 py-2 z-50 animate-fade-in">
+                <div class="absolute right-0 top-12 bg-df-surface border border-df-ink/10 rounded-xl shadow-2xl w-48 py-2 z-50 motion-safe:animate-df-enter">
                   <div class="px-4 py-2 border-b border-df-ink/10 mb-1">
                     <p class="text-df-ink font-bold text-sm">{{ profile.name }}</p>
                     <p class="text-df-subtle text-xs">{{ i18n.t('nav.activeProfile') }}</p>
@@ -214,6 +214,22 @@ export class TopNavComponent {
   public readonly profileService = inject(ProfileService);
 
   profileMenuOpen = signal(false);
+  @ViewChild('profileMenuRoot') private profileMenuRoot?: ElementRef<HTMLElement>;
+  @ViewChild('profileMenuTrigger') private profileMenuTrigger?: ElementRef<HTMLButtonElement>;
+
+  @HostListener('document:pointerdown', ['$event'])
+  closeProfileOnOutside(event: PointerEvent): void {
+    if (this.profileMenuOpen() && !this.profileMenuRoot?.nativeElement.contains(event.target as Node)) {
+      this.profileMenuOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeProfileOnEscape(): void {
+    if (!this.profileMenuOpen()) return;
+    this.profileMenuOpen.set(false);
+    this.profileMenuTrigger?.nativeElement.focus();
+  }
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
@@ -245,10 +261,11 @@ export class TopNavComponent {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntilDestroyed()
-    ).subscribe(() => this.forceHideSearch());
+    ).subscribe(() => { this.forceHideSearch(); this.profileMenuOpen.set(false); });
   }
 
   toggleSearch() {
+    this.profileMenuOpen.set(false);
     this.isSearchActive.update(v => !v);
     if (this.isSearchActive()) {
       setTimeout(() => this.searchInput.nativeElement.focus(), 100);
