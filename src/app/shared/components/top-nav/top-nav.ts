@@ -8,6 +8,7 @@ import { WpMediaService } from '@services/wp-media';
 import { SearchHistoryService } from '@services/search-history';
 import { ProfileService } from '@services/profile';
 import { profileAvatarUrl } from '@core/models/profile-icons';
+import { GithubStarsComponent } from '@shared/components/github-stars/github-stars';
 import { I18nService } from '@core/i18n/i18n.service';
 import { MediaNavigationService } from '@services/media-navigation';
 import { BrandLogoComponent } from '@shared/components/brand-logo/brand-logo';
@@ -19,7 +20,7 @@ import { ApiMedia } from '@models';
 @Component({
   selector: 'df-top-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, MediaCardComponent, BrandLogoComponent],
+  imports: [RouterLink, RouterLinkActive, FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, MediaCardComponent, BrandLogoComponent, GithubStarsComponent],
   template: `
     <nav class="fixed top-0 left-0 right-0 z-100 transition-all duration-300 df-nav-shadow"
          [class.bg-df-surface]="isScrolled() || isSearchActive()"
@@ -47,8 +48,9 @@ import { ApiMedia } from '@models';
         </div>
 
         <!-- Right Side: Search & Profile -->
-        <div class="flex items-center gap-1.5 sm:gap-3 lg:gap-4 ml-auto relative">
+        <div class="flex items-center gap-1.5 sm:gap-3 lg:gap-2 xl:gap-4 ml-auto relative">
 
+          <df-github-stars class="hidden lg:block shrink-0" />
           <df-language-switcher class="shrink-0" />
           <df-theme-switcher class="shrink-0" />
 

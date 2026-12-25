@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { GithubStarsComponent } from '@shared/components/github-stars/github-stars';
 import { I18nService } from '@core/i18n/i18n.service';
 
 @Component({
   selector: 'df-bottom-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, GithubStarsComponent],
   template: `
     <!-- Menú Desplegable (Bottom Sheet) para Categorías -->
     @if (isCategoriesOpen()) {
@@ -36,7 +37,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     }
 
     <nav class="fixed bottom-0 left-0 right-0 z-50 bg-df-background/98 border-t border-df-ink/5 shadow-lg pt-3 pb-6 px-2 lg:hidden">
-      <!-- MÁXIMO 4 ÍTEMS, limpios y espaciados -->
+      <!-- Five compact items, including project support. -->
       <ul class="flex justify-between items-center text-[10px] font-bold text-df-subtle w-full">
         
         <!-- Tab 1: Inicio -->
@@ -75,6 +76,9 @@ import { I18nService } from '@core/i18n/i18n.service';
           </a>
         </li>
 
+        <li class="flex-1 min-w-0">
+          <df-github-stars [mobile]="true" />
+        </li>
       </ul>
     </nav>
   `

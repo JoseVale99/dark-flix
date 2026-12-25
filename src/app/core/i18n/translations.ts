@@ -8,6 +8,10 @@
 
 export const es = {
   // ── App / global ─────────────────────────────────────────────
+  'github.starProject': 'Dale una estrella a DarkFlix en GitHub',
+  'github.stars': 'estrellas',
+  'github.starSingular': 'estrella',
+  'github.star': 'Estrella',
   'app.offline': 'Sin conexión — mostrando contenido guardado',
   'lang.aria': 'Idioma',
   'progress.loading': 'Cargando',
@@ -307,6 +311,10 @@ export type TranslationKey = keyof typeof es;
 export type Lang = 'es' | 'en';
 
 export const en: Record<TranslationKey, string> = {
+  'github.starProject': 'Star DarkFlix on GitHub',
+  'github.stars': 'stars',
+  'github.starSingular': 'star',
+  'github.star': 'Star',
   'app.offline': 'Offline — showing saved content',
   'lang.aria': 'Language',
   'progress.loading': 'Loading',
