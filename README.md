@@ -1,438 +1,226 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/logo/dark-flix.svg">
+    <img src="public/images/logo/dark-flix-light.svg" alt="DarkFlix" width="280">
+  </picture>
 
-<!-- Banner -->
-<img src="https://raw.githubusercontent.com/JoseVale99/dark-flix/main/public/images/logo/dark-flix.png" alt="DarkFlix" width="280"/>
+  <h1>DarkFlix</h1>
 
-# 🎬 DarkFlix
+  <p>Catálogo multimedia con Angular 22, diseño cinematográfico y experiencia personalizada.</p>
 
-### Plataforma de streaming tipo Netflix construida como SPA headless sobre Angular 22.
+  [Demo en producción](https://darkflix.dpdns.org/) · [Arquitectura](ARCHITECTURE.md) · [Reportar un problema](https://github.com/JoseVale99/dark-flix/issues)
 
-Consume la API REST de WordPress de [`hackstore.mx`](https://hackstore.mx) para ofrecer una experiencia cinematográfica de **películas, series y animes** con perfiles múltiples, progreso de episodios, búsqueda, filtros y soporte PWA offline-first.
-
-<br/>
-
-[![Live Demo](https://img.shields.io/badge/🌐_Demo-darkflix.dpdns.org-E50914?style=for-the-badge)](https://darkflix.dpdns.org/)
-[![Stars](https://img.shields.io/github/stars/JoseVale99/dark-flix?style=for-the-badge&logo=github&color=yellow)](https://github.com/JoseVale99/dark-flix/stargazers)
-[![Forks](https://img.shields.io/github/forks/JoseVale99/dark-flix?style=for-the-badge&logo=github&color=blue)](https://github.com/JoseVale99/dark-flix/forks)
-[![Issues](https://img.shields.io/github/issues/JoseVale99/dark-flix?style=for-the-badge&logo=github&color=red)](https://github.com/JoseVale99/dark-flix/issues)
-[![License](https://img.shields.io/github/license/JoseVale99/dark-flix?style=for-the-badge&color=green)](./LICENSE)
-
-<br/>
-
-![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.x-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
-![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?style=flat-square&logo=reactivex&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
-![Vitest](https://img.shields.io/badge/Tests-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
-![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)
-![npm](https://img.shields.io/badge/npm-%E2%89%A510-CB3837?style=flat-square&logo=npm&logoColor=white)
-
-<br/>
-
-[🌐 Demo](https://darkflix.dpdns.org/) · [📖 Documentación](./ARCHITECTURE.md) · [🐛 Reportar bug](https://github.com/JoseVale99/dark-flix/issues/new) · [✨ Solicitar feature](https://github.com/JoseVale99/dark-flix/issues/new)
-
+  [![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)](https://angular.dev)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+  [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+  [![GitHub stars](https://img.shields.io/github/stars/JoseVale99/dark-flix?logo=github&color=DA2549)](https://github.com/JoseVale99/dark-flix)
 </div>
 
----
+![Portada de DarkFlix con carrusel de títulos destacados y catálogo de películas](docs/screenshots/home.jpg)
 
-## 📑 Tabla de contenidos
+## Descripción
 
-- [✨ Características](#-características)
-- [🏗️ Arquitectura](#️-arquitectura)
-- [🧰 Stack tecnológico](#-stack-tecnológico)
-- [🚀 Inicio rápido](#-inicio-rápido)
-- [⚙️ Configuración](#️-configuración)
-- [📜 Scripts disponibles](#-scripts-disponibles)
-- [📂 Estructura del proyecto](#-estructura-del-proyecto)
-- [🧪 Testing](#-testing)
-- [📦 Despliegue](#-despliegue)
-- [🗺️ Roadmap](#️-roadmap)
-- [🤝 Contribución](#-contribución)
-- [📄 Licencia](#-licencia)
-- [⚠️ Aviso legal](#️-aviso-legal)
-- [👤 Autor](#-autor)
-- [⭐ Soporta el proyecto](#-soporta-el-proyecto)
+DarkFlix es una aplicación web experimental que explora cómo construir una interfaz multimedia rápida y adaptable sobre una API REST de WordPress existente. El proyecto es una SPA headless: no requiere un backend propio para gestionar el catálogo y conserva las preferencias del usuario en el navegador.
 
----
+La aplicación está diseñada para escritorio y móvil, con navegación en español e inglés, temas claro y oscuro y una arquitectura que separa la interfaz, el estado y el acceso a datos.
 
-## ✨ Características
+## Características
 
-> DarkFlix está diseñado para ofrecer una experiencia cinematográfica de primer nivel sobre una arquitectura frontend moderna, reactiva y de alto rendimiento.
+| Área | Funcionalidad |
+| --- | --- |
+| Portada | Carrusel de destacados con rotación automática, pausa, navegación manual y gestos táctiles. Imágenes adaptables y tráilers bajo demanda. |
+| Catálogo | Películas, series y animes, filtros por género, país y año, paginación y búsqueda global. |
+| Detalles | Fichas con imágenes panorámicas, información del título, reparto, temporadas, episodios y contenido relacionado. |
+| Perfiles | Hasta cuatro perfiles locales con 16 avatares ilustrados y colores personalizables. Favoritos e historial independientes. |
+| Continuar viendo | Marcadores de reproducción por película o episodio, con recuperación de posición en reproductores compatibles. |
+| Apariencia | Modo claro y oscuro persistente, logo animado, navegación responsive e interfaz bilingüe. |
+| PWA | Instalación como aplicación web, caché de recursos y consulta de contenido previamente almacenado sin conexión. |
+| Comunidad | Enlace al repositorio y contador de estrellas actualizado desde la API pública de GitHub, sin credenciales. |
 
-### 🎥 Experiencia de usuario
+El progreso automático depende de las capacidades del reproductor. Cuando un iframe externo no expone su posición de reproducción, DarkFlix permite guardar el minuto manualmente. El contenido de terceros requiere conexión y su disponibilidad depende de los proveedores.
 
-| Feature                                  | Descripción                                                                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 🏠 **Home cinematográfica**              | Hero banner con post destacado + carruseles segmentados (Vistos recientemente, Películas, Series, Animes).                         |
-| 👤 **Perfiles múltiples**                | Hasta 4 perfiles personalizables con ícono y color. Cada perfil tiene su propia lista, historial y progreso.                        |
-| 🔍 **Búsqueda global**                   | Búsqueda contra `/search?postType=any` con `debounceTime` para evitar peticiones innecesarias.                                       |
-| 🎛️ **Catálogo filtrable**                | Filtros combinables por **género**, **país** y **año**, con paginación infinita.                                                    |
-| 🎬 **Detalle cinematográfico**           | Backdrop con desenfoque, máscaras, reparto, relacionados, reproductores y enlaces de descarga.                                      |
-| 📺 **Series y animes**                   | Selector de temporadas, lista de episodios con progreso individual, función **"Continuar viendo"**.                                 |
-| ❤️ **Mi Lista**                          | Favoritos persistentes por perfil, sincronizados con `localStorage`.                                                                 |
-| ⏱️ **Progreso de episodios**             | Guarda posición, marca como visto al 90 % del tiempo total y reanuda exactamente donde lo dejaste.                                  |
-| 📥 **Descargas**                         | Listado de mirrors de descarga por película desde la API.                                                                            |
-| 🌐 **Offline-first**                     | Banner de "Sin conexión" y Service Worker para servir contenido cacheado.                                                            |
-| 📱 **PWA instalable**                    | `manifest.webmanifest` + `ngsw-config.json` permiten instalación en escritorio y móvil.                                              |
-| 🎨 **Diseño responsive**                 | Bottom nav móvil, top nav desktop, splash screen, skeletons y transiciones nativas (`viewTransitions`).                            |
+## Arquitectura
 
-### ⚡ Ingeniería y performance
-
-- 🧬 **Zoneless change detection** — sin `Zone.js`, renderizado predictivo basado en `Signals`.
-- 📦 **Standalone components** — sin `NgModules`, todo árbol de imports explícito.
-- 🪝 **Signals + RxJS** — estado reactivo con `signal`, `computed`, `effect` y `toSignal`.
-- 🚀 **Lazy loading de rutas** — cada feature se carga bajo demanda con `loadComponent`.
-- 🖼️ **Lazy images** — directiva propia `LazyImageDirective` con `IntersectionObserver`.
-- 🧠 **Caché HTTP** — interceptor que evita disparar la barra de progreso cuando la respuesta viene de caché.
-- 📊 **Barra de progreso global** — `progressInterceptor` + `ProgressBarService` para peticiones y navegación.
-- 🧹 **Skeletons** — estados de carga coherentes con el layout final (sin "saltos" visuales).
-- 🧪 **Testing** — Vitest + jsdom + fast-check sobre las piezas críticas (servicios y componentes clave).
-
----
-
-## 🏗️ Arquitectura
-
-DarkFlix es una **SPA headless**: no tiene backend propio. El frontend consume directamente la API REST de WordPress de `hackstore.mx` y persiste todo el estado local del usuario en `localStorage` (prefijado por `profileId`).
-
-```
-                         ┌─────────────────────────────────────┐
-                         │           Browser / PWA             │
-                         │  (Service Worker · Manifest · UI)   │
-                         └────────────────┬────────────────────┘
-                                          │
-                              Signals + RxJS + localStorage
-                                          │
-                         ┌────────────────▼────────────────────┐
-                         │            Angular 22                │
-                         │  ┌─────────────┐  ┌──────────────┐   │
-                         │  │  Features   │  │    Shared    │   │
-                         │  │  (lazy)     │  │  Components  │   │
-                         │  └─────┬───────┘  └──────┬───────┘   │
-                         │        │                │            │
-                         │  ┌─────▼────────────────▼───────┐    │
-                         │  │           Core               │    │
-                         │  │  · Services (Signals)         │    │
-                         │  │  · Interceptors (cache/progress)│  │
-                         │  │  · Guards (profileGuard)      │    │
-                         │  └─────────────┬─────────────────┘    │
-                         └────────────────┼──────────────────────┘
-                                          │  HTTP / fetch
-                         ┌────────────────▼────────────────────┐
-                         │      WordPress REST API            │
-                         │       (hackstore.mx)               │
-                         └─────────────────────────────────────┘
+```mermaid
+flowchart LR
+    UI["Interfaz Angular<br/>Features y componentes"] --> State["Signals y RxJS<br/>Estado reactivo"]
+    State --> Services["Servicios y adaptadores<br/>de datos"]
+    Services --> HTTP["HttpClient<br/>Interceptors"]
+    HTTP --> API["API REST externa"]
+    State --> Storage["localStorage<br/>Perfiles y preferencias"]
+    HTTP --> SW["Service Worker<br/>Caché PWA"]
 ```
 
-### Decisiones de diseño clave
+La arquitectura organiza las responsabilidades en tres áreas:
 
-- 🧩 **Core / Features / Shared** — Separación clara entre lógica transversal, vistas de producto y UI reutilizable.
-- 🛣️ **Routing declarativo** — `app.routes.ts` con `loadComponent` y `canActivate: [profileGuard]` para bloquear rutas sin perfil.
-- 🧠 **Estado por perfil** — Cada servicio (`MyListService`, `WatchHistoryService`, `EpisodeProgressService`) segmenta su `localStorage` por `profileId`.
-- 🛰️ **Capa API única** — `WpMediaService` centraliza URLs, query params y mapeos; los componentes nunca tocan `HttpClient` directamente.
-- 🔁 **Interceptores en cascada** — `cacheInterceptor` se ejecuta antes que `progressInterceptor` para no mostrar progreso en respuestas cacheadas.
-- 🖼️ **Smart vs Dumb** — Componentes smart consumen servicios; los dumb (`MediaCard`, `MediaSlider`, `HeroBanner`) reciben inputs y emiten eventos.
+- **Core:** servicios, modelos, acceso a la API, internacionalización, guards e interceptores.
+- **Features:** vistas cargadas bajo demanda para inicio, catálogo, búsqueda, perfiles, favoritos y detalles.
+- **Shared:** componentes, directivas y pipes reutilizables.
 
----
+El estado se gestiona mediante Signals y RxJS, con detección de cambios zoneless y componentes standalone. Los perfiles almacenan sus datos de forma independiente con identificadores locales; no representan cuentas autenticadas ni sincronizadas entre dispositivos.
 
-## 🧰 Stack tecnológico
+### Rendimiento
 
-| Capa                  | Tecnología                                                              |
-| --------------------- | ----------------------------------------------------------------------- |
-| 🎯 **Framework**      | [Angular 22](https://angular.dev) — standalone, zoneless, signals        |
-| 🟦 **Lenguaje**       | [TypeScript 6](https://www.typescriptlang.org/) en modo estricto         |
-| 🎨 **Estilos**        | [TailwindCSS 4](https://tailwindcss.com/) + PostCSS (sin SCSS ni CSS por componente) |
-| 🔄 **Reactividad**    | Signals + [RxJS 7.8](https://rxjs.dev/)                                  |
-| 🛣️ **Routing**        | `@angular/router` con `loadComponent`, `viewTransitions`, `preloadAllModules` |
-| 🌐 **HTTP**           | `HttpClient` + `withFetch` + interceptors funcionales                    |
-| 📲 **PWA**            | `@angular/service-worker` + `ngsw-config.json` + `manifest.webmanifest` |
-| 🧪 **Testing**        | [Vitest](https://vitest.dev/) + jsdom + [fast-check](https://fast-check.dev/) |
-| 📦 **Build**          | `@angular/build:application` (esbuild)                                  |
-| 🧰 **Package manager**| npm 10                                                                   |
+- Carga diferida de rutas y de imágenes mediante `IntersectionObserver`.
+- Uso de imágenes responsivas con alternativas de mayor resolución cuando el proveedor las ofrece.
+- Los reproductores y tráilers se inicializan bajo demanda, sin reproducción automática al entrar.
+- Caché HTTP con vigencias diferenciadas para el catálogo y las fichas.
+- Animaciones CSS sobre transformación y opacidad, con soporte para preferencias de movimiento reducido.
+- Restauración del tema antes del primer render para reducir parpadeos.
+- Una consulta de estrellas por sesión, con caché local de 30 minutos y conservación del último contador válido ante errores.
 
-> 🚫 Sin librerías de UI externas (Material, PrimeNG, Bootstrap). El design system vive 100 % en Tailwind.
+Consulta [ARCHITECTURE.md](ARCHITECTURE.md) para más contexto sobre la organización del código.
 
----
+## Stack tecnológico
 
-## 🚀 Inicio rápido
+| Área | Tecnología |
+| --- | --- |
+| Framework | Angular 22, standalone, Signals y detección de cambios zoneless |
+| Lenguaje | TypeScript 6 |
+| Estilos | Tailwind CSS 4 y PostCSS |
+| Reactividad | Signals y RxJS 7.8 |
+| Navegación | Angular Router, rutas lazy-loaded y guards |
+| HTTP | HttpClient, Fetch e interceptores funcionales |
+| Persistencia | localStorage y Angular Service Worker |
+| Pruebas | Vitest, jsdom y fast-check |
+| Compilación | Angular CLI y esbuild |
 
-### Prerrequisitos
+La interfaz utiliza utilidades de Tailwind y tokens compartidos en `src/styles.css`. No depende de frameworks de componentes externos.
 
-Asegúrate de tener instalado:
+## Inicio rápido
 
-- **Node.js** ≥ 20
-- **npm** ≥ 10
+### Requisitos
+
+- Node.js 22.22.3 o superior de la rama 22, Node.js 24.15.0 o superior de la rama 24, o Node.js 26 o superior.
+- npm 10 o posterior.
+
+Estas versiones corresponden a los requisitos del Angular CLI instalado en el proyecto.
 
 ```bash
-node --version   # v20.x o superior
-npm --version    # 10.x o superior
-```
-
-### Instalación
-
-```bash
-# 1. Clona el repositorio
 git clone https://github.com/JoseVale99/dark-flix.git
-
-# 2. Entra al directorio
 cd dark-flix
+npm ci
+```
 
-# 3. Instala las dependencias
-npm install
+### Configuración local
 
-# 4. Inicia el servidor de desarrollo
+La configuración de desarrollo utiliza los reemplazos de archivos de Angular. Crea `src/environments/environment.development.ts` en tu equipo:
+
+```ts
+export const environment = {
+  production: false,
+  apiBaseUrl: '/wp-api/v1',
+};
+```
+
+El archivo `proxy.conf.json` contiene las rutas de desarrollo para los servicios externos. Mantén las configuraciones privadas y cualquier credencial fuera del repositorio.
+
+Inicia el servidor:
+
+```bash
 npm start
 ```
 
-La aplicación quedará disponible en 👉 **http://localhost:4200/**
+Abre [http://localhost:4200](http://localhost:4200).
 
-> 💡 El proyecto incluye `proxy.conf.json` para evitar CORS durante el desarrollo. En producción se consume la API directamente.
+## Comandos
 
----
+| Comando | Descripción |
+| --- | --- |
+| `npm start` | Servidor local de desarrollo. |
+| `npm run build` | Compilación de producción. |
+| `npm run watch` | Compilación de desarrollo con observación de cambios. |
+| `npm test -- --watch=false` | Ejecuta la suite de pruebas una vez. |
+| `npm test` | Ejecuta las pruebas en el modo configurado por Angular CLI. |
 
-## ⚙️ Configuración
+## Estructura del proyecto
 
-### Entornos
-
-DarkFlix utiliza los [file replacements](https://angular.dev/tools/cli/environments) estándar de Angular.
-
-| Archivo                                       | Uso                                |
-| --------------------------------------------- | ---------------------------------- |
-| `src/environments/environment.ts`             | Producción (build default)         |
-| `src/environments/environment.development.ts` | Desarrollo local (`npm start`)      |
-
-```ts
-// src/environments/environment.development.ts
-export const environment = {
-  production: false,
-  apiBaseUrl: '/wp-api/v1',   // vía proxy
-};
-```
-
-```ts
-// src/environments/environment.ts
-export const environment = {
-  production: true,
-  apiBaseUrl: 'https://hackstore.mx/wp-api/v1',
-};
-```
-
-### Proxy de desarrollo
-
-`proxy.conf.json` redirige las llamadas `/wp-api/*` hacia la API externa:
-
-```json
-{
-  "/wp-api/*": {
-    "target": "https://hackstore.mx",
-    "secure": true,
-    "changeOrigin": true,
-    "logLevel": "debug"
-  }
-}
-```
-
----
-
-## 📜 Scripts disponibles
-
-| Comando           | Descripción                                                            |
-| ----------------- | ---------------------------------------------------------------------- |
-| `npm start`       | Inicia el dev server en `http://localhost:4200/`                       |
-| `npm run build`   | Genera el bundle de producción en `dist/dark-flix/browser/`            |
-| `npm run watch`   | Build en modo desarrollo con watch                                     |
-| `npm test`        | Ejecuta la suite de tests con Vitest (headless, sin watch)             |
-
----
-
-## 📂 Estructura del proyecto
-
-```
+```text
 dark-flix/
+├── docs/
+│   └── screenshots/          # Capturas de la aplicación
 ├── public/
-│   ├── images/                      # Logos, posters y assets estáticos
-│   ├── favicon.ico
-│   └── manifest.webmanifest         # PWA manifest
+│   ├── images/               # Marca y avatares vectoriales
+│   └── manifest.webmanifest
 ├── src/
 │   ├── app/
-│   │   ├── core/                    # Lógica transversal
-│   │   │   ├── api/                 # Tipos y helpers de la API
-│   │   │   ├── constants/           # Catálogos de filtros (géneros, países, años)
-│   │   │   ├── guards/              # profileGuard
-│   │   │   ├── interceptors/        # cacheInterceptor · progressInterceptor
-│   │   │   ├── models/              # ApiMedia, EpisodeProgress, profile-icons…
-│   │   │   └── services/            # WpMediaService · ProfileService · MyListService
-│   │   │                            # WatchHistoryService · EpisodeProgressService
-│   │   │                            # NetworkService · ProgressBarService · SearchHistoryService
-│   │   ├── features/                # Vistas lazy-loaded
-│   │   │   ├── browse/              # 🏠 Home
-│   │   │   ├── profiles/            # 👤 Selección y gestión de perfiles
-│   │   │   ├── search/              # 🔍 Búsqueda
-│   │   │   ├── my-list/             # ❤️ Mi lista
-│   │   │   ├── catalog/             # 🎛️ Catálogo con filtros
-│   │   │   └── movie/               # 🎬 Detalle (películas / series / animes)
-│   │   ├── shared/                  # UI reutilizable
-│   │   │   ├── components/          # hero-banner · media-slider · media-grid
-│   │   │   │                        # media-card · top-nav · bottom-nav · badge
-│   │   │   │                        # progress-bar · skeleton-card · splash-screen
-│   │   │   │                        # pwa-install-banner · filter-dropdown
-│   │   │   ├── directives/          # lazy-image · iframe-loader
-│   │   │   └── pipes/               # wp-image · media-url · safe
-│   │   ├── app.config.ts            # Providers (zoneless, router, http, SW)
-│   │   ├── app.routes.ts            # Rutas con loadComponent y guards
-│   │   ├── app.ts                   # Shell con splash, banners y nav global
-│   │   ├── app.html
-│   │   └── app.css
-│   ├── environments/                # environment.ts · environment.development.ts
-│   ├── index.html
-│   ├── main.ts                      # Bootstrap con appConfig
-│   ├── styles.css                   # Tailwind + tokens CSS
-│   └── test-setup.ts
-├── proxy.conf.json                  # Proxy dev para CORS
-├── ngsw-config.json                 # Service Worker
+│   │   ├── core/
+│   │   │   ├── api/
+│   │   │   ├── guards/
+│   │   │   ├── i18n/
+│   │   │   ├── interceptors/
+│   │   │   ├── models/
+│   │   │   └── services/
+│   │   ├── features/
+│   │   │   ├── browse/
+│   │   │   ├── catalog/
+│   │   │   ├── movie/
+│   │   │   ├── my-list/
+│   │   │   ├── profiles/
+│   │   │   └── search/
+│   │   └── shared/
+│   │       ├── components/
+│   │       ├── directives/
+│   │       └── pipes/
+│   ├── environments/
+│   └── styles.css
+├── ARCHITECTURE.md
 ├── angular.json
-├── vercel.json                      # Config opcional para Vercel
-├── vitest.config.ts
-├── tsconfig.json · tsconfig.app.json · tsconfig.spec.json
-├── ARCHITECTURE.md                  # 📖 Arquitectura detallada
+├── ngsw-config.json
+├── proxy.conf.json
+├── vercel.json
 └── package.json
 ```
 
----
-
-## 🧪 Testing
+## Pruebas
 
 ```bash
-npm test
+npm test -- --watch=false
+npm run build
 ```
 
-Tests incluidos (Vitest en modo headless):
+La versión actual pasó 70 pruebas en 23 archivos. La cobertura incluye servicios de reproducción, persistencia de temas, avatares, acceso a datos, caché HTTP, navegación del carrusel, logo y consulta de estrellas de GitHub.
 
-- ✅ `EpisodeProgressService` — guardado, marcado, progreso por episodio y por serie.
-- ✅ `WpMediaService` — mapeo de respuestas y contratos de la API.
-- ✅ `ProfileService` — CRUD y persistencia de perfiles.
-- ✅ `BrowseHomeComponent` — composición de sliders y navegación.
+## Despliegue
 
----
-
-## 📦 Despliegue
+La aplicación está publicada en [darkflix.dpdns.org](https://darkflix.dpdns.org/).
 
 ```bash
 npm run build
-# → dist/dark-flix/browser/
 ```
 
-El build genera una **SPA estática** lista para servir desde cualquier hosting:
+El resultado se genera en `dist/dark-flix/browser/`. Para desplegar la SPA en un hosting estático, configura las rutas de la API y el fallback a `index.html`. El proyecto incluye `vercel.json` para Vercel. El Service Worker se habilita en producción.
 
-- 🌐 **Dominio propio** — Hosteado en [darkflix.dpdns.org](https://darkflix.dpdns.org/).
-- ▲ **Vercel** — `vercel.json` incluido para deploy con un click.
-- ☁️ **Netlify / GitHub Pages / S3** — Copia el contenido de `dist/dark-flix/browser/` y configura fallback a `index.html`.
+## Próximos pasos
 
-> ⚙️ El Service Worker solo se activa en builds de producción (`provideServiceWorker` con `isDevMode()`).
+- Mejorar la cobertura de pruebas de extremo a extremo.
+- Auditar la accesibilidad de los flujos principales.
+- Evaluar alternativas de reproducción con interfaces documentadas y verificables.
+- Explorar sincronización de perfiles y preferencias entre dispositivos.
 
----
+## Contribución
 
-## 🗺️ Roadmap
+Los cambios y reportes son bienvenidos. Para contribuir:
 
-- [x] Catálogo de películas, series y animes
-- [x] Sistema de perfiles múltiples
-- [x] Progreso de episodios y "Continuar viendo"
-- [x] Catálogo con filtros combinables
-- [x] Búsqueda global
-- [x] PWA instalable + offline
-- [ ] 🔐 Backend propio (autenticación real con JWT)
-- [ ] 🎞️ Reproductor nativo (HLS / DASH) sin iframes
-- [ ] 📡 Sincronización entre dispositivos
-- [ ] 🧪 E2E tests con Playwright
-- [ ] 🌐 i18n (ES / EN / PT)
-- [ ] ♿ Auditoría de accesibilidad (WCAG 2.2 AA)
+1. Crea un fork y una rama con un nombre descriptivo.
+2. Mantén la organización de Core, Features y Shared.
+3. Usa componentes standalone, Signals y utilidades de Tailwind cuando corresponda.
+4. Añade pruebas para la lógica nueva y verifica la compilación.
+5. Utiliza [Conventional Commits](https://www.conventionalcommits.org/) y abre un pull request con los cambios descritos.
 
-> 💡 ¿Tienes alguna idea? [Abre un issue](https://github.com/JoseVale99/dark-flix/issues/new) o un PR.
+Puedes reportar problemas o sugerencias en [GitHub Issues](https://github.com/JoseVale99/dark-flix/issues).
 
----
+## Licencia y alcance
 
-## 🤝 Contribución
+El proyecto se ha descrito como MIT en su documentación. El archivo de licencia completo aún está pendiente de incorporarse al repositorio.
 
-¡Las contribuciones son bienvenidas y amadas! 💜
+DarkFlix es un proyecto de frontend y portafolio. La aplicación no aloja archivos multimedia; integra metadatos, imágenes y reproductores proporcionados por servicios externos. Los derechos de las obras y del material gráfico corresponden a sus titulares. La disponibilidad y las condiciones de acceso dependen de los proveedores respectivos.
 
-1. 🍴 Haz un **fork** del repositorio.
-2. 🌿 Crea una rama para tu feature (`git checkout -b feat/mi-feature`).
-3. 💾 Haz commit de tus cambios siguiendo [Conventional Commits](https://www.conventionalcommits.org/).
-4. 📤 Push a tu fork (`git push origin feat/mi-feature`).
-5. 🔀 Abre un **Pull Request** describiendo el cambio.
+## Autor
 
-### Guías
+**José Valentín Zárate Carreño**<br>
+Full Stack Software Engineer
 
-- ✅ Mantén los componentes **standalone** y con `OnPush`.
-- ✅ Usa **signals** para todo estado nuevo; evita `BehaviorSubject` salvo que sea estrictamente necesario.
-- ✅ Estilos 100 % **Tailwind**; no agregues CSS por componente.
-- ✅ Añade o actualiza tests para cualquier lógica no trivial.
-- ✅ Corre `npm test` antes de abrir el PR.
+[Portafolio](https://jose-valentin-zarate.dev.ar/) · [GitHub](https://github.com/JoseVale99) · [LinkedIn](https://www.linkedin.com/in/jose-valentin-zc/)
 
----
-
-## 📄 Licencia
-
-Este proyecto está bajo la licencia **MIT**. Consulta el archivo [LICENSE](./LICENSE) para más detalles.
-
-```
-MIT License
-
-Copyright (c) 2025 José Valentín Zarate
-
-Se concede permiso, sin cargo alguno, a cualquier persona que obtenga una copia
-de este software y archivos de documentación asociados…
-```
-
----
-
-## ⚠️ Aviso legal
-
-> **DarkFlix es un proyecto de portafolio / frontend experimental.**
-
-- 🚫 Este proyecto **no aloja, distribuye ni almacena** contenido multimedia.
-- 🎥 Todos los derechos sobre películas, series y animes mostrados pertenecen a sus respectivos titulares.
-- 🌐 El contenido se consume desde la API pública de un sitio de terceros ([hackstore.mx](https://hackstore.mx)).
-- 🛠️ Si eres titular de derechos y deseas que se retire algún contenido, por favor abre un issue y se atenderá a la brevedad.
-
----
-
-## 👤 Autor
-
-<div align="center">
-
-**José Valentín Zarate**
-
-Desarrollador frontend · Apasionado por Angular, UX y arquitecturas reactivas.
-
-<br/>
-
-[![GitHub](https://img.shields.io/badge/GitHub-JoseVale99-181717?style=for-the-badge&logo=github)](https://github.com/JoseVale99)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-josevale99-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/josevale99/)
-[![Portfolio](https://img.shields.io/badge/Portfolio-darkflix.dpdns.org-E50914?style=for-the-badge&logo=google-chrome&logoColor=white)](https://darkflix.dpdns.org/)
-
-</div>
-
----
-
-## ⭐ Soporta el proyecto
-
-<div align="center">
-
-Si DarkFlix te resulta útil, inspírate o te ahorra tiempo:
-
-<a href="https://github.com/JoseVale99/dark-flix/stargazers">
-  <img src="https://img.shields.io/badge/⭐_Dale_una_estrella-E50914?style=for-the-badge&logoColor=white" alt="Star"/>
-</a>
-<a href="https://github.com/JoseVale99/dark-flix/fork">
-  <img src="https://img.shields.io/badge/🍴_Haz_fork-181717?style=for-the-badge&logoColor=white" alt="Fork"/>
-</a>
-<a href="https://github.com/JoseVale99/dark-flix/issues/new">
-  <img src="https://img.shields.io/badge/🐛_Reporta_un_bug-red?style=for-the-badge&logoColor=white" alt="Bug"/>
-</a>
-
-<br/>
-
-<sub>Hecho con ❤️, mucho café y Angular.</sub>
-
-</div>
+Si el proyecto te resulta interesante, puedes [darle una estrella en GitHub](https://github.com/JoseVale99/dark-flix).
