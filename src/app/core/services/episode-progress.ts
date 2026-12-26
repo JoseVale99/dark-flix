@@ -35,9 +35,8 @@ export class EpisodeProgressService {
       // Suscribirse al mapa para disparar el efecto cuando cambie
       const map = this.progressMap();
       const profile = untracked(() => this.profileService.activeProfile());
-      const key = profile
-        ? `${this.BASE_KEY}_${profile.id}`
-        : this.BASE_KEY; // fallback sin perfil
+      if (!profile) return;
+      const key = `${this.BASE_KEY}_${profile.id}`;
       const obj = Object.fromEntries(map);
       localStorage.setItem(key, JSON.stringify(obj));
     });
@@ -50,13 +49,14 @@ export class EpisodeProgressService {
   }
 
   private _loadForActiveProfile(): void {
+    if (!this.profileService.activeProfile()) { this.progressMap.set(new Map()); return; }
     const key = this._storageKey();
     const stored = localStorage.getItem(key);
 
     // Migración: si existe data en la clave genérica y estamos con perfil 'principal', migrar
     if (!stored) {
       const profile = this.profileService.activeProfile();
-      if (profile && profile.id !== this.BASE_KEY) {
+      if (profile?.id === 'principal') {
         const legacy = localStorage.getItem(this.BASE_KEY);
         if (legacy) {
           try {

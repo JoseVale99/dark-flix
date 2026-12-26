@@ -92,6 +92,7 @@ export class ProfileService {
       localStorage.removeItem(`df_my_list_${id}`);
       localStorage.removeItem(`df_watch_history_${id}`);
       localStorage.removeItem(`df_playback_positions_${id}`);
+      localStorage.removeItem(`df_episode_progress_${id}`);
     }
     this._persist();
   }
