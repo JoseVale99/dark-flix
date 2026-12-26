@@ -40,6 +40,38 @@ describe('DriveBackupService', () => {
     service.disconnect(); expect(service.connected()).toBe(false);
     await expect(service.list()).rejects.toThrow();
   });
+  it('lists every page and deletes only a selected backup from the current account', async () => {
+    const service = TestBed.inject(DriveBackupService);
+    await service.prepare(); await service.connect();
+    const first = {id:'first',createdTime:'2026-12-25T00:00:00Z'};
+    const second = {id:'second',createdTime:'2026-12-24T00:00:00Z'};
+    mockFetch.mockResolvedValueOnce(Response.json({files:[first],nextPageToken:'next'}));
+    mockFetch.mockResolvedValueOnce(Response.json({files:[second]}));
+    expect(await service.list()).toEqual([first,second]);
+    expect(new URL(mockFetch.mock.calls[2][0]).searchParams.get('pageToken')).toBe('next');
+    await expect(service.remove({...first,id:'other'})).rejects.toThrow('Backup not listed');
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    mockFetch.mockResolvedValueOnce(new Response(null,{status:204}));
+    await service.remove(second);
+    expect(mockFetch.mock.calls[3][0]).toBe('https://www.googleapis.com/drive/v3/files/second');
+    expect(mockFetch.mock.calls[3][1].method).toBe('DELETE');
+    await expect(service.remove(second)).rejects.toThrow();
+    await service.connect();
+    await expect(service.remove(first)).rejects.toThrow('Backup not listed');
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
+  it('does not forget a backup after a failed delete', async () => {
+    const service = TestBed.inject(DriveBackupService);
+    await service.prepare(); await service.connect();
+    const file = {id:'abc',createdTime:'2026-12-25T00:00:00Z'};
+    mockFetch.mockResolvedValueOnce(Response.json({files:[file]}));
+    await service.list();
+    mockFetch.mockResolvedValueOnce(new Response('',{status:503}));
+    await expect(service.remove(file)).rejects.toThrow();
+    mockFetch.mockResolvedValueOnce(new Response(null,{status:204}));
+    await service.remove(file);
+    expect(mockFetch.mock.calls[3][1].method).toBe('DELETE');
+  });
   it('clears connection if Drive returns an unauthorized response', async () => {
     const service = TestBed.inject(DriveBackupService);
     await service.prepare(); await service.connect();

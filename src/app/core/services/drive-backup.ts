@@ -17,6 +17,7 @@ export class DriveBackupService {
   private readonly document = inject(DOCUMENT);
   private token: string | null = null;
   private expires = 0;
+  private readonly listedIds = new Set<string>();
   private clientId = '';
   private oauth?: OAuth;
   private preparation?: Promise<void>;
@@ -71,7 +72,7 @@ export class DriveBackupService {
   }
 
   disconnect(): void {
-    this.token = null; this.expires = 0; this.connected.set(false);
+    this.token = null; this.expires = 0; this.listedIds.clear(); this.connected.set(false);
   }
   private async request(url: string, init: RequestInit = {}): Promise<Response> {
     if (!this.token || Date.now() >= this.expires) { this.disconnect(); throw Error('Reconnect Google Drive'); }
@@ -83,11 +84,31 @@ export class DriveBackupService {
     return response;
   }
   async list(): Promise<DriveBackupFile[]> {
+    const sessionToken = this.token;
+    this.listedIds.clear();
     const params = new URLSearchParams({spaces:'appDataFolder', q:"name = '"+NAME+"' and trashed = false",
-      fields:'files(id,createdTime,size)', orderBy:'createdTime desc', pageSize:'20'});
-    const result = await (await this.request(API+'?'+params)).json();
-    return Array.isArray(result.files) ? result.files.filter((f: DriveBackupFile) => typeof f?.id === 'string' &&
-      /^[a-zA-Z0-9_-]+$/.test(f.id) && Number.isFinite(Date.parse(f.createdTime))) : [];
+      fields:'nextPageToken,files(id,createdTime,size)', orderBy:'createdTime desc', pageSize:'100'});
+    const files: DriveBackupFile[] = [];
+    const pageTokens = new Set<string>();
+    do {
+      const result = await (await this.request(API+'?'+params)).json();
+      if (this.token !== sessionToken) throw Error('Google account changed');
+      if (Array.isArray(result.files)) files.push(...result.files.filter((f: DriveBackupFile) =>
+        typeof f?.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(f.id) &&
+        Number.isFinite(Date.parse(f.createdTime))));
+      if (typeof result.nextPageToken !== 'string' || !result.nextPageToken) break;
+      if (pageTokens.has(result.nextPageToken)) throw Error('Invalid Drive pagination');
+      pageTokens.add(result.nextPageToken);
+      params.set('pageToken',result.nextPageToken);
+    } while (true);
+    for (const file of files) this.listedIds.add(file.id);
+    return files;
+  }
+  async remove(file: DriveBackupFile): Promise<void> {
+    // Only delete a backup listed for the currently connected account.
+    if (!this.listedIds.has(file.id)) throw Error('Backup not listed');
+    await this.request(API+'/'+encodeURIComponent(file.id),{method:'DELETE'});
+    this.listedIds.delete(file.id);
   }
   async save(json: string): Promise<void> {
     parseBackup(json);
