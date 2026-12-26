@@ -162,6 +162,9 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
           </section>
         }
       </div>
+      <footer class="df-shell pb-6 text-center text-xs text-df-muted">
+        <a href="/privacy.html" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-df-ink">{{ i18n.t('backup.privacy') }}</a>
+      </footer>
     </main>
   `
 })

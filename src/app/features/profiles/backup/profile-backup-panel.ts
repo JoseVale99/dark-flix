@@ -66,6 +66,7 @@ import { DriveBackupFile, DriveBackupService } from '@services/drive-backup';
       @if (busy()) { <p class="mt-3 text-sm text-df-muted" role="status">{{ i18n.t('backup.working') }}</p> }
       @if (status() === 'error') { <p class="mt-3 text-sm text-df-accent-text" role="alert">{{ i18n.t('backup.error') }}</p> }
       @if (status() === 'saved') { <p class="mt-3 text-sm font-semibold" role="status">{{ i18n.t('backup.saved') }}</p> }
+          <a class="mt-4 inline-block text-xs text-df-muted underline underline-offset-4 hover:text-df-ink" href="/privacy.html" target="_blank" rel="noopener noreferrer">{{ i18n.t('backup.privacy') }}</a>
     </section>
   `
 })

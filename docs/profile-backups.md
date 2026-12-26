@@ -10,6 +10,13 @@ restoring.
 
 ## Optional Google Drive
 
+The dedicated `darkflix-backups` Google Cloud project has Drive API and
+`drive.appdata` enabled. The public web client is configured; the consent
+screen is initially in Testing. On December 25, 2026, a real Google account
+validated connection, write, list, read, and restore of synthetic profiles
+from localhost. Production requires a live privacy page and public consent
+configuration. No client secret is stored.
+
 The app can save private snapshots in the user's own Google Drive appDataFolder
 using Google Identity Services and the Drive API. It requests only
 `https://www.googleapis.com/auth/drive.appdata`. No Drive-wide access, refresh

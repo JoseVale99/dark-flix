@@ -9,7 +9,7 @@
       "destination": "https://lamovie.org/wp-api/:path*"
     },
     {
-      "source": "/((?!wp-api|lm-api).*)",
+      "source": "/((?!wp-api|lm-api|privacy\\.html|drive-backup-config\\.json).*)",
       "destination": "/index.html"
     }
   ],

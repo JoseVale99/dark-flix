@@ -58,6 +58,9 @@ import { I18nService } from '@core/i18n/i18n.service';
           [loading]="animesResponse().loading"
           (mediaSelected)="onMediaSelected($event)" />
 
+        <footer class="border-t border-df-border pt-6 text-center text-xs text-df-muted">
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-df-ink">{{ i18n.t('backup.privacy') }}</a>
+        </footer>
       </div>
     </div>
   `,
