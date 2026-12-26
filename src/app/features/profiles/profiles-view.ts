@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { ProfileService, DfProfile } from '@services/profile';
 import { profileAvatarUrl, PROFILE_ICON_KEYS, ProfileIconKey } from '@core/models/profile-icons';
+import { ProfileBackupPanelComponent } from './backup/profile-backup-panel';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BrandLogoComponent } from '@shared/components/brand-logo/brand-logo';
@@ -11,7 +12,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 @Component({
   selector: 'df-profiles-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, BrandLogoComponent],
+  imports: [FormsModule, LanguageSwitcherComponent, ThemeSwitcherComponent, BrandLogoComponent, ProfileBackupPanelComponent],
   template: `
     <main class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-df-background text-df-ink">
       <div aria-hidden="true" class="absolute inset-0 -z-10 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-df-accent)_6%,transparent),transparent_60%)]"></div>
@@ -112,6 +113,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
                 </article>
               }
             </div>
+            <df-profile-backup-panel />
             <button type="button" (click)="cancelManage()" class="mt-6 inline-flex rounded-xl border border-df-border bg-df-surface px-5 py-3 font-semibold text-sm hover:bg-df-overlay cursor-pointer">{{ i18n.t('profiles.done') }}</button>
           </section>
         } @else {

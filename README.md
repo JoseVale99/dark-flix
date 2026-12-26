@@ -71,6 +71,8 @@ El estado se gestiona mediante Signals y RxJS, con detección de cambios zoneles
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md) para más contexto sobre la organización del código.
 
+El respaldo JSON de perfiles y progreso funciona localmente. La integración opcional con Google Drive requiere configurar un cliente OAuth; consulta [la guía de respaldos](docs/profile-backups.md).
+
 ## Stack tecnológico
 
 | Área | Tecnología |
