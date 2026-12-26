@@ -26,6 +26,13 @@ The user must explicitly connect, save, or choose a snapshot to restore. This
 is not background synchronization: the short-lived browser token expires and
 the user may need to reconnect. The token stays in memory.
 
+Manage profiles lets users switch Google accounts, disconnect without deleting
+local data or snapshots, and permanently delete individual Drive backups after
+confirmation. This uses the existing appDataFolder permission; Drive does not
+support moving these files to the trash. Account switching clears the previous
+account's list and pending choices. To revoke access entirely, use the Google
+account connections page.
+
 ### Enable the integration
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), select or create
